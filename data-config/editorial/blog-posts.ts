@@ -7,7 +7,7 @@ export interface BlogPostSource {
   lastReviewedAt: string;
   readingMinutes: number;
   heroDestinationSlug: string;
-  datasetId: "monthly-atlas" | "darkness-versus-clear" | "altitude-versus-darkness" | "longest-night-versus-best-month" | "access-versus-score" | "dew-risk-spectrum" | "wind-risk-spectrum" | "seasonal-score-stability" | "good-versus-clear-night" | "best-month-temperature-range" | "meteor-showers-2027" | "milky-way-windows-2027" | "driest-versus-best-month" | "multi-night-clear-expectation" | "sky-quality-versus-comfort" | "short-trip-city-reach" | "night-temperature-percentiles" | "summer-astronomical-darkness" | "within-destination-sites" | "clear-hours-versus-nights" | "moon-phase-versus-moonless-hours" | "local-versus-regional-radiance";
+  datasetId: "monthly-atlas" | "darkness-versus-clear" | "altitude-versus-darkness" | "longest-night-versus-best-month" | "access-versus-score" | "dew-risk-spectrum" | "wind-risk-spectrum" | "seasonal-score-stability" | "good-versus-clear-night" | "best-month-temperature-range" | "meteor-showers-2027" | "milky-way-windows-2027" | "driest-versus-best-month" | "multi-night-clear-expectation" | "sky-quality-versus-comfort" | "short-trip-city-reach" | "night-temperature-percentiles" | "summer-astronomical-darkness" | "within-destination-sites" | "clear-hours-versus-nights" | "moon-phase-versus-moonless-hours" | "local-versus-regional-radiance" | "score-versus-confidence" | "december-short-trip-reranking";
   relatedDestinationSlugs: string[];
   methodologyNote: string;
   blocks: Array<
@@ -17,6 +17,70 @@ export interface BlogPostSource {
 }
 
 export const blogPostSources: BlogPostSource[] = [
+  {
+    slug: "high-stargazing-score-moderate-confidence",
+    title: "Why a high stargazing score can have only moderate confidence",
+    seoDescription: "Compare Trip scores, evidence confidence, elevation, and ERA5 grid distance at eight sites. Learn why a strong ranking is not a measure of local weather certainty.",
+    standfirst: "Hanle scores 95 in its strongest month, with confidence capped at 84. Those numbers answer different questions: how favourable the model looks, and how much the underlying evidence supports a local interpretation.",
+    publishedAt: "2026-12-02",
+    lastReviewedAt: "2026-12-02",
+    readingMinutes: 6,
+    heroDestinationSlug: "hanle",
+    datasetId: "score-versus-confidence",
+    relatedDestinationSlugs: ["hanle", "mauna-kea", "cerro-paranal", "great-basin", "pic-du-midi", "namibrand", "death-valley", "galloway"],
+    methodologyNote: "For eight explicitly selected destinations, each row uses the climate-representative site's highest published Stargazing Trip month; ties retain the first calendar month. Trip, confidence score, and confidence label are read from real monthly site-score files. Elevation comes from the committed Copernicus DEM snapshot; grid distance comes from the 1991–2020 ERA5 snapshot. Current confidence configuration caps sites at or above 1,500 m at 84, below the high-confidence threshold of 85. Confidence measures evidence support within this model, not an empirically calibrated probability of success. This is not a forecast or a statement of visitor access. ECMWF describes ERA5's native atmospheric resolution as approximately 31 km: https://www.ecmwf.int/en/forecasts/datasets/complete-era5-global-atmospheric-reanalysis.",
+    blocks: [
+      { kind: "prose", heading: "Two scores, two questions", paragraphs: [
+        "A Trip score of 95 and a confidence score of 84 can appear beside the same destination without disagreeing. Hanle's June row is one example. The Trip score summarises the model's view of observing conditions and practical comfort. Confidence describes support from the available inputs and their limitations. One is a planning comparison; the other tells you how cautiously to interpret that comparison at the actual observing site.",
+        "Cerro Paranal's strongest published month scores 98 for Trip and also carries moderate confidence. NamibRand reaches the same Trip score in its strongest month with high confidence. The table puts these pairs beside elevation and the distance between the requested site and its ERA5 grid point. These are selected examples of how confidence behaves, not a shortlist of places that offer equivalent visitor access or a ranking of which location will be clear on your dates."
+      ] },
+      { kind: "prose", heading: "The high-elevation rule is deliberate", paragraphs: [
+        "The current pipeline applies a confidence cap at sites whose effective elevation is at least 1,500 metres. The cap is 84, while the high-confidence category starts at 85. A site can therefore have complete input files and a strong Trip result but still be labelled moderate. That reflects a specific caveat: temperature and wind are taken from a coarse atmospheric grid and should not be read as a forecast for the summit or exact mountain observing footprint.",
+        "ECMWF describes ERA5's native atmospheric grid as approximately thirty-one kilometres. The committed climate snapshots anchor our historical comparison consistently, but the grid does not reproduce every slope, valley, or exposed platform. Our cap is an editorial modelling rule that makes this limitation visible. It is not a claim that every location above the threshold has the same weather error, or that a location just below it suddenly has perfectly represented terrain."
+      ] },
+      { kind: "prose", heading: "Being close to a grid point does not resolve the terrain", paragraphs: [
+        "Great Basin's representative site is less than one kilometre from its recorded ERA5 grid point, yet its confidence is capped at moderate. That small horizontal separation does not establish that the model surface matches the actual elevation or exposure. Grid distance and terrain representation describe different limitations. Treating the nearest grid coordinate as an onsite weather station would hide precisely the issue that the elevation rule is meant to flag.",
+        "The other confidence components remain relevant. The calculation considers climate completeness, Black Marble coverage and baseline length, grid distance, DEM availability, and site metadata. A high score in one evidence component cannot erase a separate limitation. Similarly, a lower Trip score does not necessarily mean weak evidence. Galloway's selected month has a much lower Trip score than the desert and mountain examples but high confidence in the published comparison."
+      ] },
+      { kind: "callout", heading: "Confidence is not a clear-night percentage", body: "A confidence score of 84 does not mean an 84% chance of a good session. Read the separate historical cloud statistics, the score caveats, and the current forecast for the observing hours." },
+      { kind: "prose", heading: "Use the caveat to decide what needs checking", paragraphs: [
+        "Moderate confidence can leave a destination worth investigating while changing the questions you ask before committing. For a mountain site, compare the exact observing footprint with a current forecast that represents its elevation and exposure. Review official operating information, restrictions, road conditions, and permitted nighttime activity through the destination's published sources. Research facilities and controlled summit areas cannot be treated as ordinary public viewpoints because their model scores look attractive.",
+        "High confidence also has limits. It means the evidence meets this model's criteria, not that the weather is stable or the trip is guaranteed. Historical normals cannot anticipate a particular cloud system, temporary lighting, or a closure. Use Trip scores to compare candidate seasons and places, and confidence to identify where the evidence deserves extra scrutiny. The final decision still depends on current conditions and whether the named observing site fits the session you can actually undertake."
+      ] },
+    ],
+  },
+  {
+    slug: "december-stargazing-short-trips",
+    title: "December stargazing trips: why the usual city shortlist can change",
+    seoDescription: "Re-rank existing short-trip candidates from eight cities using December scores. See where the best-month leader changes, and why distance is still only a rough planning input.",
+    standfirst: "A destination ranked using its strongest month is not necessarily the best match for a fixed December visit. Replacing just that monthly input changes the leader for four of these eight origins.",
+    publishedAt: "2026-12-02",
+    lastReviewedAt: "2026-12-02",
+    readingMinutes: 6,
+    heroDestinationSlug: "cederberg",
+    datasetId: "december-short-trip-reranking",
+    relatedDestinationSlugs: ["south-downs", "galloway", "great-sand-dunes", "kitt-peak", "cederberg", "mudgee"],
+    methodologyNote: "For eight explicitly selected origins, we re-rank all candidates in the committed short-trip file using 75% December Stargazing Trip score plus 25% the existing distance utility. December rows with low confidence or a zero Trip score are excluded. Ties use December Trip score, then shorter stored great-circle distance, then destination ID. We compare this result with the original file's rank-one destination, whose ranking uses its best eligible month. Candidate sites, configured search radii, access eligibility, and distance utilities remain those of the original file; we do not reselect observing sites for December. The comparison uses historical 1991–2020 climate-based scores and is not a forecast or a route recommendation. Distance does not include roads, sea crossings, borders, travel time, or current access.",
+    blocks: [
+      { kind: "prose", heading: "A fixed travel month changes the question", paragraphs: [
+        "Our usual city shortlists compare each eligible destination in its strongest month, then combine that result with a distance utility. That is useful when you can choose the season. If you have December dates already, the strongest month might be irrelevant. In the eight origin files examined here, substituting December's Trip score changes the leading destination for Edinburgh, Dublin, Brussels, and Sydney. London, Denver, Phoenix, and Cape Town retain their original leaders.",
+        "The calculation keeps the existing candidate list and distance input. Only the month-specific observing score changes. This makes the comparison reproducible and helps separate a seasonal change from an expansion of the search area. The results are climate-based starting points for an itinerary, not an assertion that the mathematical leader offers the easiest journey, the best current weather, or guaranteed nighttime entry in December."
+      ] },
+      { kind: "prose", heading: "Some changes are substantial; others are a tie-break", paragraphs: [
+        "Dublin's original leader is Bannau Brycheiniog. In December, Galloway has a Trip score of 57 compared with 52 for that original leader, and becomes the leading candidate under the unchanged distance weighting. Brussels shifts from Rhön to South Downs. These changes illustrate how comparing every destination in its favourite season can conceal differences that matter once the travel month is fixed.",
+        "Edinburgh is a more delicate case. North York Moors and Galloway both have December Trip scores of 57 and the same distance utility. Their December short-trip scores therefore tie at 64. Galloway ranks first because its stored great-circle distance is shorter. This is a tie-break in a model, not evidence that the sky will look better there. The change deserves much less weight than a clear difference in weather, access, or the real route."
+      ] },
+      { kind: "prose", heading: "Sydney shows what the distance weighting can do", paragraphs: [
+        "Warrumbungle remains the stronger Sydney candidate on raw December Trip score, at 92 compared with Mudgee's 84. Mudgee nevertheless reaches a December short-trip score of 84.25, just above Warrumbungle's 84, because it falls in a more favourable distance band. That is the declared model making a trade-off. It does not show Mudgee has better December skies, and the quarter-point final gap should not be treated as a meaningful precision claim about the trip experience.",
+        "December is also summer in the southern rows and winter in the northern ones. Cederberg retains a strong December result from Cape Town, but a shared calendar month does not make these destinations seasonally equivalent. Compare the linked monthly profiles for cloud, wind, dew, rain, and nighttime temperature. A combined score can narrow the options while still leaving different reasons for choosing a destination."
+      ] },
+      { kind: "callout", heading: "A straight-line radius can cross water and borders", body: "The Dublin and Brussels results make route checking essential. Great-circle proximity does not establish a practical drive or a short journey once crossings, services, border requirements, and actual roads are considered." },
+      { kind: "prose", heading: "Build a December plan from the candidates", paragraphs: [
+        "Begin with the destination guide for the named observing place and confirm that the relevant footprint can be used at your planned hours. The candidate site was chosen by the existing short-trip pipeline, not freshly optimised for this article. Another reviewed site within the destination may have different access or conditions. Check the real route before treating a city-to-site distance as evidence that an evening outing or weekend itinerary is reasonable.",
+        "Then choose dates using the astronomy calendar and a current forecast. Historical monthly scores do not resolve Moon phase, cloud systems, temporary closures, or the operating schedule for a particular visit. Keep alternatives whose access and route work for your group, especially where the ranking is tied or separated by a fraction of a point. The useful change is to ask the shortlist about the month you can travel, rather than assuming its year-round first row has already answered that question."
+      ] },
+    ],
+  },
   {
     slug: "do-you-need-new-moon-for-stargazing",
     title: "Do you need a new Moon for a moonless stargazing session?",

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "slug": "high-stargazing-score-moderate-confidence",
+  "title": "Why a high stargazing score can have only moderate confidence",
+  "seoDescription": "Compare Trip scores, evidence confidence, elevation, and ERA5 grid distance at eight sites. Learn why a strong ranking is not a measure of local weather certainty.",
+  "standfirst": "Hanle scores 95 in its strongest month, with confidence capped at 84. Those numbers answer different questions: how favourable the model looks, and how much the underlying evidence supports a local interpretation.",
+  "publishedAt": "2026-12-02",
+  "lastReviewedAt": "2026-12-02",
+  "readingMinutes": 6,
+  "heroDestinationSlug": "hanle",
+  "datasetId": "score-versus-confidence",
+  "relatedDestinationSlugs": [
+    "hanle",
+    "mauna-kea",
+    "cerro-paranal",
+    "great-basin",
+    "pic-du-midi",
+    "namibrand",
+    "death-valley",
+    "galloway"
+  ],
+  "methodologyNote": "For eight explicitly selected destinations, each row uses the climate-representative site's highest published Stargazing Trip month; ties retain the first calendar month. Trip, confidence score, and confidence label are read from real monthly site-score files. Elevation comes from the committed Copernicus DEM snapshot; grid distance comes from the 1991–2020 ERA5 snapshot. Current confidence configuration caps sites at or above 1,500 m at 84, below the high-confidence threshold of 85. Confidence measures evidence support within this model, not an empirically calibrated probability of success. This is not a forecast or a statement of visitor access. ECMWF describes ERA5's native atmospheric resolution as approximately 31 km: https://www.ecmwf.int/en/forecasts/datasets/complete-era5-global-atmospheric-reanalysis.",
+  "blocks": [
+    {
+      "kind": "prose",
+      "heading": "Two scores, two questions",
+      "paragraphs": [
+        "A Trip score of 95 and a confidence score of 84 can appear beside the same destination without disagreeing. Hanle's June row is one example. The Trip score summarises the model's view of observing conditions and practical comfort. Confidence describes support from the available inputs and their limitations. One is a planning comparison; the other tells you how cautiously to interpret that comparison at the actual observing site.",
+        "Cerro Paranal's strongest published month scores 98 for Trip and also carries moderate confidence. NamibRand reaches the same Trip score in its strongest month with high confidence. The table puts these pairs beside elevation and the distance between the requested site and its ERA5 grid point. These are selected examples of how confidence behaves, not a shortlist of places that offer equivalent visitor access or a ranking of which location will be clear on your dates."
+      ]
+    },
+    {
+      "kind": "table",
+      "heading": "High Trip scores beside their evidence confidence",
+      "introduction": "Elevation is from the committed DEM; grid distance is horizontal site-to-ERA5-grid separation, not a measure of local terrain accuracy. Trip and confidence use separate 0–100 scales.",
+      "columns": [
+        "Destination",
+        "Selected month",
+        "Trip",
+        "Confidence",
+        "Evidence label",
+        "Elevation (m)",
+        "Grid distance (km)"
+      ],
+      "rows": [
+        [
+          "Hanle",
+          "June",
+          "95",
+          "84",
+          "moderate",
+          "4336.8",
+          "4.36"
+        ],
+        [
+          "Mauna Kea",
+          "January",
+          "85",
+          "84",
+          "moderate",
+          "4143",
+          "8.39"
+        ],
+        [
+          "Cerro Paranal",
+          "June",
+          "98",
+          "84",
+          "moderate",
+          "2475.1",
+          "16.74"
+        ],
+        [
+          "Great Basin",
+          "August",
+          "96",
+          "84",
+          "moderate",
+          "2428.1",
+          "0.86"
+        ],
+        [
+          "Pic du Midi",
+          "February",
+          "67",
+          "84",
+          "moderate",
+          "2814.8",
+          "11.31"
+        ],
+        [
+          "NamibRand",
+          "March",
+          "98",
+          "100",
+          "high",
+          "1014.3",
+          "12.4"
+        ],
+        [
+          "Death Valley",
+          "October",
+          "96",
+          "98",
+          "high",
+          "-80.9",
+          "7.09"
+        ],
+        [
+          "Galloway Forest",
+          "April",
+          "58",
+          "96",
+          "high",
+          "498.1",
+          "12.81"
+        ]
+      ],
+      "note": "Confidence is a model-specific evidence assessment, not success probability. High-elevation sites are capped at moderate even when inputs are complete. Rows do not establish public nighttime access."
+    },
+    {
+      "kind": "prose",
+      "heading": "The high-elevation rule is deliberate",
+      "paragraphs": [
+        "The current pipeline applies a confidence cap at sites whose effective elevation is at least 1,500 metres. The cap is 84, while the high-confidence category starts at 85. A site can therefore have complete input files and a strong Trip result but still be labelled moderate. That reflects a specific caveat: temperature and wind are taken from a coarse atmospheric grid and should not be read as a forecast for the summit or exact mountain observing footprint.",
+        "ECMWF describes ERA5's native atmospheric grid as approximately thirty-one kilometres. The committed climate snapshots anchor our historical comparison consistently, but the grid does not reproduce every slope, valley, or exposed platform. Our cap is an editorial modelling rule that makes this limitation visible. It is not a claim that every location above the threshold has the same weather error, or that a location just below it suddenly has perfectly represented terrain."
+      ]
+    },
+    {
+      "kind": "prose",
+      "heading": "Being close to a grid point does not resolve the terrain",
+      "paragraphs": [
+        "Great Basin's representative site is less than one kilometre from its recorded ERA5 grid point, yet its confidence is capped at moderate. That small horizontal separation does not establish that the model surface matches the actual elevation or exposure. Grid distance and terrain representation describe different limitations. Treating the nearest grid coordinate as an onsite weather station would hide precisely the issue that the elevation rule is meant to flag.",
+        "The other confidence components remain relevant. The calculation considers climate completeness, Black Marble coverage and baseline length, grid distance, DEM availability, and site metadata. A high score in one evidence component cannot erase a separate limitation. Similarly, a lower Trip score does not necessarily mean weak evidence. Galloway's selected month has a much lower Trip score than the desert and mountain examples but high confidence in the published comparison."
+      ]
+    },
+    {
+      "kind": "callout",
+      "heading": "Confidence is not a clear-night percentage",
+      "body": "A confidence score of 84 does not mean an 84% chance of a good session. Read the separate historical cloud statistics, the score caveats, and the current forecast for the observing hours."
+    },
+    {
+      "kind": "prose",
+      "heading": "Use the caveat to decide what needs checking",
+      "paragraphs": [
+        "Moderate confidence can leave a destination worth investigating while changing the questions you ask before committing. For a mountain site, compare the exact observing footprint with a current forecast that represents its elevation and exposure. Review official operating information, restrictions, road conditions, and permitted nighttime activity through the destination's published sources. Research facilities and controlled summit areas cannot be treated as ordinary public viewpoints because their model scores look attractive.",
+        "High confidence also has limits. It means the evidence meets this model's criteria, not that the weather is stable or the trip is guaranteed. Historical normals cannot anticipate a particular cloud system, temporary lighting, or a closure. Use Trip scores to compare candidate seasons and places, and confidence to identify where the evidence deserves extra scrutiny. The final decision still depends on current conditions and whether the named observing site fits the session you can actually undertake."
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "label": "Sites compared",
+      "value": "8",
+      "note": "Selected representative sites, each in its highest Trip-score month"
+    },
+    {
+      "label": "Elevation review rule",
+      "value": "≥1,500 m",
+      "note": "Coarse-grid mountain temperature and wind caveat"
+    },
+    {
+      "label": "Confidence cap",
+      "value": "84",
+      "note": "High confidence begins at 85 in the current configuration"
+    }
+  ]
+}

@@ -5,6 +5,8 @@ import { blogPostSources } from "../../data-config/editorial/blog-posts.js";
 import type { BlogMetric, BlogPost, BlogPostBlock, BlogPostSummary, CalendarFile, Destination, ImageManifest, MeteorShowerEvent, MonthlySiteScore, ObservationSite, ShortTripFile } from "../../lib/data/types.js";
 import type { Era5ClimateSnapshot } from "../../lib/climate/era5/types.js";
 import type { BlackMarbleSnapshot } from "../../lib/darkness/black-marble/types.js";
+import type { DemSnapshot } from "../../lib/elevation/dem/types.js";
+import type { ShortTripScoringConfig } from "../../lib/trips/short-trips.js";
 import { publicPath, readJson, root, writeJson } from "../pipeline/io.js";
 
 interface SeedData { destinations: Destination[]; sites: ObservationSite[] }
@@ -797,6 +799,63 @@ function localVersusRegionalRadiance(): DatasetOutput {
   };
 }
 
+function scoreVersusConfidence(): DatasetOutput {
+  const config = readJson<{ era5OrographyReviewElevationM: number; era5OrographyConfidenceCap: number; levels: { highMinimum: number } }>(resolve(root, "data-config/scoring/confidence.json"));
+  if (config.era5OrographyReviewElevationM !== 1500 || config.era5OrographyConfidenceCap !== 84 || config.levels.highMinimum !== 85) throw new Error("Review confidence article after scoring-policy changes");
+  const slugs = ["hanle", "mauna-kea", "cerro-paranal", "great-basin", "pic-du-midi", "namibrand", "death-valley", "galloway"];
+  const values = slugs.map((slug) => {
+    const { destination, site, monthly, climate, dataStatus } = context(slug);
+    if (!destination.active || dataStatus !== "real") throw new Error(`${slug}: requires active real data`);
+    const dem = readJson<DemSnapshot>(resolve(root, `data-snapshots/dem/${site.slug}.json`));
+    if (dem.siteId !== site.id || dem.elevationM === null || !Number.isFinite(dem.elevationM)) throw new Error(`${slug}: missing site elevation`);
+    const best = monthly.reduce((winner, score) => score.stargazingTrip > winner.stargazingTrip ? score : winner);
+    return { name: destination.name, elevation: dem.elevationM, distance: climate.gridDistanceKm, best };
+  });
+  return {
+    metrics: [
+      { label: "Sites compared", value: String(values.length), note: "Selected representative sites, each in its highest Trip-score month" },
+      { label: "Elevation review rule", value: `≥${config.era5OrographyReviewElevationM.toLocaleString("en-US")} m`, note: "Coarse-grid mountain temperature and wind caveat" },
+      { label: "Confidence cap", value: String(config.era5OrographyConfidenceCap), note: "High confidence begins at 85 in the current configuration" },
+    ],
+    block: table("High Trip scores beside their evidence confidence", "Elevation is from the committed DEM; grid distance is horizontal site-to-ERA5-grid separation, not a measure of local terrain accuracy. Trip and confidence use separate 0–100 scales.",
+      ["Destination", "Selected month", "Trip", "Confidence", "Evidence label", "Elevation (m)", "Grid distance (km)"],
+      values.map(({ name, elevation, distance, best }) => [name, monthNames[best.month - 1], String(best.stargazingTrip), String(best.confidenceScore), best.confidenceLevel, String(round(elevation)), String(round(distance, 2))]),
+      "Confidence is a model-specific evidence assessment, not success probability. High-elevation sites are capped at moderate even when inputs are complete. Rows do not establish public nighttime access."),
+  };
+}
+
+function decemberShortTripReranking(): DatasetOutput {
+  const config = readJson<ShortTripScoringConfig>(resolve(root, "data-config/trips/short-trip-scoring.json"));
+  if (config.weights.stargazingTrip !== 0.75 || config.weights.distance !== 0.25) throw new Error("Review December article after short-trip weight changes");
+  const origins = ["london", "edinburgh", "dublin", "brussels", "denver", "phoenix", "cape-town", "sydney"];
+  const values = origins.map((origin) => {
+    const file = readJson<ShortTripFile>(publicPath(`short-trips/${origin}.json`));
+    const original = file.entries[0];
+    if (!original) throw new Error(`${origin}: missing original short-trip leader`);
+    const ranked = file.entries.flatMap((entry) => {
+      const month = entry.monthlyStargazingTripScores.find((item) => item.month === 12);
+      if (!month) throw new Error(`${origin}/${entry.destinationSlug}: missing December score`);
+      if (month.confidenceLevel === "low" || month.score === 0) return [];
+      if (!destinationsBySlug.get(entry.destinationSlug)?.active) throw new Error(`${origin}: inactive short-trip candidate`);
+      return [{ entry, trip: month.score, score: round(config.weights.stargazingTrip * month.score + config.weights.distance * entry.distanceUtility, 2) }];
+    }).sort((left, right) => right.score - left.score || right.trip - left.trip || left.entry.distanceKm - right.entry.distanceKm || left.entry.destinationId.localeCompare(right.entry.destinationId));
+    if (!ranked[0]) throw new Error(`${origin}: no eligible December candidate`);
+    return { name: file.originName, original, winner: ranked[0] };
+  });
+  return {
+    metrics: [
+      { label: "Origin cities", value: String(values.length), note: "Explicitly selected northern and southern origins" },
+      { label: "Different December leader", value: String(values.filter(({ original, winner }) => original.destinationSlug !== winner.entry.destinationSlug).length), note: "Includes ties resolved by the declared distance rule" },
+      { label: "Ranking weights", value: "75 / 25", note: "December Trip score versus existing distance utility" },
+    ],
+    block: table("Re-ranking the same candidates for a December visit", "The original leader uses each candidate's strongest eligible month. The December ranking replaces that input with December's score; the candidate sites and distance bands stay fixed.",
+      ["Origin city", "December leader", "Original best-month leader", "December Trip", "December short-trip score", "Great-circle km"],
+      values.map(({ name, original, winner }) => [name, winner.entry.destinationName, original.destinationName, String(winner.trip), String(winner.score), String(winner.entry.distanceKm)]),
+      "These are model leaders within existing origin radii, not route recommendations. Equal or near-equal scores deserve little weight relative to access, real journey time, crossings, weather, and the Moon."),
+    relatedDestinationSlugs: [...new Set(values.flatMap(({ original, winner }) => [winner.entry.destinationSlug, original.destinationSlug]))],
+  };
+}
+
 const builders = {
   "monthly-atlas": monthlyAtlas,
   "darkness-versus-clear": darknessVersusClear,
@@ -820,6 +879,8 @@ const builders = {
   "clear-hours-versus-nights": clearHoursVersusNights,
   "moon-phase-versus-moonless-hours": moonPhaseVersusMoonlessHours,
   "local-versus-regional-radiance": localVersusRegionalRadiance,
+  "score-versus-confidence": scoreVersusConfidence,
+  "december-short-trip-reranking": decemberShortTripReranking,
 };
 
 const posts = blogPostSources.map((source): BlogPost => {
