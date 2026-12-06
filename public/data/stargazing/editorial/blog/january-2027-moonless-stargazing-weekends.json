@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "slug": "january-2027-moonless-stargazing-weekends",
+  "title": "January 2027 stargazing weekends: the longest moonless windows",
+  "seoDescription": "Find the longest modelled Friday or Saturday moonless window at eight destinations in January 2027, with local dates, exact twilight boundaries, and sampling limits.",
+  "standfirst": "Most of these selected destinations favour the weekend of 8–9 January, but Rakiura's Friday result falls a week later. Local twilight and Moon overlap explain the difference.",
+  "publishedAt": "2026-12-06",
+  "lastReviewedAt": "2026-12-06",
+  "readingMinutes": 6,
+  "heroDestinationSlug": "death-valley",
+  "datasetId": "january-2027-weekend-windows",
+  "relatedDestinationSlugs": [
+    "namibrand",
+    "death-valley",
+    "galloway",
+    "jasper",
+    "cherry-springs",
+    "central-idaho",
+    "rakiura",
+    "great-barrier-island"
+  ],
+  "methodologyNote": "We explicitly selected eight destinations and scanned every night in each committed January 2027 calendar file whose evening date is a Friday or Saturday in the site's local calendar. Selection uses the longest moonlessHours total, then longer totalDarknessHours, then the earliest date. The named site comes from that calendar file and can differ from the climate representative. Dusk and dawn are exact astronomical twilight events at −18° solar altitude; Moon overlap uses ten-minute midpoint samples, scaled when necessary to stay within exact darkness. Dates label the starting evening even if dusk occurs after midnight. Totals do not establish an uninterrupted session. This is not a forecast, an access confirmation, or a ranking of January weather. Published UTC offsets are preserved in the displayed event times.",
+  "blocks": [
+    {
+      "kind": "prose",
+      "heading": "Which weekend leaves the most Moon-free time?",
+      "paragraphs": [
+        "At the eight selected destinations, the January calendar gives seven of the longest Friday-or-Saturday moonless totals to the weekend beginning 8 January 2027. Rakiura is the exception, selecting the evening of Friday 15 January. These are geometric comparisons within each destination, not a declaration that one weekend offers the best weather around the world. The method looks only at astronomical darkness and the Moon's position during that darkness.",
+        "The distinction matters if weekends are your fixed constraint. A monthly darkness ranking can select a weekday that you cannot use. Here we retain only nights whose local evening date is Friday or Saturday, then choose the largest moonless total. That makes the question narrower and practical while preserving the original calendar's site coordinates, timezone, twilight calculation, and lunar sampling."
+      ]
+    },
+    {
+      "kind": "table",
+      "heading": "The selected January weekend nights",
+      "introduction": "Local event timestamps retain their dates and UTC offsets. The evening label can precede the date of astronomical dusk; both duration columns are in hours.",
+      "columns": [
+        "Destination",
+        "Calendar site",
+        "Evening date",
+        "Astronomical dusk",
+        "Astronomical dawn",
+        "Dark hours",
+        "Moonless hours"
+      ],
+      "rows": [
+        [
+          "NamibRand",
+          "NamibRand reserve observing zone",
+          "2027-01-09",
+          "2027-01-09T21:18:43+02:00",
+          "2027-01-10T04:48:42+02:00",
+          "7.5",
+          "7.5"
+        ],
+        [
+          "Death Valley",
+          "Death Valley dark-sky area",
+          "2027-01-08",
+          "2027-01-08T18:20:39-08:00",
+          "2027-01-09T05:28:28-08:00",
+          "11.13",
+          "11.13"
+        ],
+        [
+          "Galloway Forest",
+          "Galloway dark-sky park",
+          "2027-01-08",
+          "2027-01-08T18:24:01+00:00",
+          "2027-01-09T06:24:42+00:00",
+          "12.01",
+          "12"
+        ],
+        [
+          "Jasper National Park",
+          "Medicine Lake observing area",
+          "2027-01-08",
+          "2027-01-08T20:02:04-06:00",
+          "2027-01-09T07:55:02-06:00",
+          "11.88",
+          "11.88"
+        ],
+        [
+          "Cherry Springs",
+          "Cherry Springs Overnight Astronomy Observation Field",
+          "2027-01-08",
+          "2027-01-08T18:37:23-05:00",
+          "2027-01-09T05:58:44-05:00",
+          "11.36",
+          "11.33"
+        ],
+        [
+          "Central Idaho",
+          "Stanley Lake day-use area",
+          "2027-01-08",
+          "2027-01-08T19:02:55-07:00",
+          "2027-01-09T06:31:08-07:00",
+          "11.47",
+          "11.47"
+        ],
+        [
+          "Rakiura Stewart Island",
+          "Moturau Moana Gardens viewing point",
+          "2027-01-15",
+          "2027-01-16T00:11:58+13:00",
+          "2027-01-16T03:41:58+13:00",
+          "3.5",
+          "3.33"
+        ],
+        [
+          "Aotea Great Barrier Island",
+          "Windy Canyon trailhead",
+          "2027-01-09",
+          "2027-01-09T22:26:18+13:00",
+          "2027-01-10T04:24:21+13:00",
+          "5.97",
+          "5.83"
+        ]
+      ],
+      "note": "Selection maximises moonless total among local Friday and Saturday evenings, then total darkness, then earlier date. Twilight boundaries are not the Moon-free session boundaries. No weather or access is inferred."
+    },
+    {
+      "kind": "prose",
+      "heading": "The northern and southern rows describe different seasons",
+      "paragraphs": [
+        "Galloway's selected Friday night has about twelve moonless hours, while the selected NamibRand Saturday has 7.5. Great Barrier Island's Saturday total is 5.83 hours. These differences come from site-specific darkness and lunar overlap in January, with northern winter and southern summer giving very different amounts of astronomical night. A short southern window is not evidence that the site has a poor artificial-light environment.",
+        "Nor does the longest northern window establish that an all-night session is comfortable or realistic. Our calendar totals do not include cloud, wind, precipitation, local lighting, or visitor operating hours. Check the destination's January climate profile separately. A long Moon-free opportunity can coexist with difficult conditions, and a shorter interval can still fit a modest observing objective if the relevant target is well placed."
+      ]
+    },
+    {
+      "kind": "prose",
+      "heading": "Keep the evening date attached to events after midnight",
+      "paragraphs": [
+        "Rakiura's selected night begins on Friday 15 January, but astronomical dusk occurs just after midnight on Saturday 16 January. The following dawn is also on 16 January. Someone planning only the Friday evening could therefore miss the actual dark interval. The event columns preserve both the calendar date and UTC offset so that a late dusk cannot be mistaken for an earlier start on the labelled evening.",
+        "The Moonless-hours column is still a duration total, not a pair of recommended arrival and departure times. Dusk and dawn bound the astronomical night; they do not prove that the Moon is absent throughout that whole interval. The detailed calendar's moonrise and moonset events are needed to identify the relevant overlap. If your activity requires a continuous block of time, establish that block rather than assuming it follows from the total alone."
+      ]
+    },
+    {
+      "kind": "callout",
+      "heading": "Friday or Saturday describes the starting evening",
+      "body": "A selected Friday night can require observing on Saturday morning. Check the complete local dates, UTC offsets, Moon events, and the hours during which the named observing site may be used."
+    },
+    {
+      "kind": "prose",
+      "heading": "Use the selected night as a planning anchor",
+      "paragraphs": [
+        "Open the destination guide for the specific site in the table before arranging a visit. Calendar selection does not verify nighttime entry, a booking, road access, or an available programme. Some sites are limited or controlled. The astronomy calculation remains informative even where the practical visit needs additional checks, but the existence of a dark interval cannot extend opening hours or establish permission to use a footprint.",
+        "Once the location and permitted hours are clear, check target visibility and a current forecast close to departure. Keep another night available where possible and decide how much of the interval you actually need. The table helps choose a weekend question the calendar can answer precisely enough to be useful. Weather, local conditions, and the traveller's schedule decide whether that calculated opportunity becomes an observing session."
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "label": "Destinations compared",
+      "value": "8",
+      "note": "One January Friday or Saturday evening selected per destination"
+    },
+    {
+      "label": "8–9 January selections",
+      "value": "7",
+      "note": "Local evening dates, not a shared UTC instant"
+    },
+    {
+      "label": "Moonless-hour range",
+      "value": "3.33–12 h",
+      "note": "Total Moon-free astronomical darkness; continuity is not established"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ export interface BlogPostSource {
   lastReviewedAt: string;
   readingMinutes: number;
   heroDestinationSlug: string;
-  datasetId: "monthly-atlas" | "darkness-versus-clear" | "altitude-versus-darkness" | "longest-night-versus-best-month" | "access-versus-score" | "dew-risk-spectrum" | "wind-risk-spectrum" | "seasonal-score-stability" | "good-versus-clear-night" | "best-month-temperature-range" | "meteor-showers-2027" | "milky-way-windows-2027" | "driest-versus-best-month" | "multi-night-clear-expectation" | "sky-quality-versus-comfort" | "short-trip-city-reach" | "night-temperature-percentiles" | "summer-astronomical-darkness" | "within-destination-sites" | "clear-hours-versus-nights" | "moon-phase-versus-moonless-hours" | "local-versus-regional-radiance" | "score-versus-confidence" | "december-short-trip-reranking";
+  datasetId: "monthly-atlas" | "darkness-versus-clear" | "altitude-versus-darkness" | "longest-night-versus-best-month" | "access-versus-score" | "dew-risk-spectrum" | "wind-risk-spectrum" | "seasonal-score-stability" | "good-versus-clear-night" | "best-month-temperature-range" | "meteor-showers-2027" | "milky-way-windows-2027" | "driest-versus-best-month" | "multi-night-clear-expectation" | "sky-quality-versus-comfort" | "short-trip-city-reach" | "night-temperature-percentiles" | "summer-astronomical-darkness" | "within-destination-sites" | "clear-hours-versus-nights" | "moon-phase-versus-moonless-hours" | "local-versus-regional-radiance" | "score-versus-confidence" | "december-short-trip-reranking" | "city-star-count-comparison" | "january-2027-weekend-windows";
   relatedDestinationSlugs: string[];
   methodologyNote: string;
   blocks: Array<
@@ -17,6 +17,70 @@ export interface BlogPostSource {
 }
 
 export const blogPostSources: BlogPostSource[] = [
+  {
+    slug: "how-many-stars-city-sky-comparison",
+    title: "How many stars disappear in our city-sky comparison?",
+    seoDescription: "Compare modelled star counts for eight cities against the same sky at a 6.5 magnitude limit. Understand what the counts show and why they are not field observations.",
+    standfirst: "At a fixed January midnight, the London model displays 270 stars under its estimated city limit and 4,384 under the dark reference. The contrast is substantial, but these are catalogue counts under declared assumptions.",
+    publishedAt: "2026-12-06",
+    lastReviewedAt: "2026-12-06",
+    readingMinutes: 6,
+    heroDestinationSlug: "cederberg",
+    datasetId: "city-star-count-comparison",
+    relatedDestinationSlugs: ["south-downs", "westhavelland", "monfrague", "zselic", "great-sand-dunes", "kitt-peak", "cederberg", "warrumbungle"],
+    methodologyNote: "For eight explicitly selected city IDs, we use the committed city-sky.json limiting-magnitude estimate and the website's computeSkyComparison function at 00:00 local civil time on 9 January 2027, during the night beginning 8 January. Both sides use identical coordinates, time, and the deduplicated union of bright-stars.json and faint-stars.json from HYG 4.1 (CC BY-SA 4.0), with a 6.5 magnitude dark-reference ceiling. Counts are stars above the model horizon meeting the magnitude threshold; the displayed share is city count divided by dark-reference count. No Moonlight penalty, clouds, atmospheric extinction, obstructions, or observer-specific eyesight is applied. The linked destination is rank one in the corresponding short-trip file and is not the location of the dark-reference calculation. This is not a forecast or an observed star census. HYG provenance: https://github.com/astronexus/HYG-Database.",
+    blocks: [
+      { kind: "prose", heading: "One sky, two brightness thresholds", paragraphs: [
+        "The London example contains 270 displayed stars at an estimated limiting magnitude of 4.1 and 4,384 at the dark reference of 6.5. Vienna's corresponding counts are 534 and 4,390 at its estimated city limit of 4.7. The calculation changes the magnitude threshold while keeping the city coordinates and instant fixed. It therefore isolates what the website's visibility model does when fainter catalogue stars become eligible for display.",
+        "A larger magnitude number admits fainter stars. The city input is an estimate derived from the committed satellite-light model, while the dark side is a reference setting. Neither count is a field observation. The table is useful for understanding the visual contrast in the comparison tool, especially when the night seems to gain a dense background of stars, but it does not predict the number that a particular observer will identify outside."
+      ] },
+      { kind: "prose", heading: "Why the catalogue matters to the result", paragraphs: [
+        "The comparison uses both star files shipped by the website. The main catalogue serves the ordinary sky display; the supplementary file supplies fainter stars for the light-pollution comparison. Counting only the main file would understate the dark reference. We combine the files by HIP identifier so each catalogue entry appears once, then use the existing sky calculation to place those stars above or below the horizon at the selected instant.",
+        "The reference stops at magnitude 6.5 because that is the published catalogue ceiling for this feature. It is not a claim that every genuinely dark sky stops at the same threshold, or that all eligible catalogue entries are individually resolvable by eye. The count also covers the model's entire above-horizon hemisphere. It is not the number inside a camera frame, a telescope field, or the limited portion of sky visible between buildings."
+      ] },
+      { kind: "prose", heading: "Read the percentage as a model share", paragraphs: [
+        "The percentage column divides the city count by the dark-reference count for that same row. London's share is about 6.2%, while Vienna's is about 12.2%. This describes how much of the reference catalogue selection survives the city's estimated threshold. It is not a percentage of sky area, an exposure-time requirement, or a measurement that the city has lost a particular fraction of the stars that its residents could otherwise see.",
+        "Differences between rows also reflect the sky geometry. Each city is evaluated at its own local midnight on 9 January, so the UTC instants differ. Northern and southern sites see different portions of the catalogue, and longitude and civil time affect the orientation. The controlled comparison is between the two sides within a row. Ranking cities by the total number of stars without accounting for those choices would ask the table to support a broader conclusion than it was designed to test."
+      ] },
+      { kind: "callout", heading: "The dark reference is calculated at the city coordinates", body: "The destination column provides a linked place to investigate from the existing short-trip data. Its weather, travel time, actual sky brightness, and star count are not used to produce the dark-reference total." },
+      { kind: "prose", heading: "Try the comparison, then check the actual observing place", paragraphs: [
+        "The website tool lets you explore what changes when the assumed limiting magnitude changes. Treat the city estimate as a starting input and adjust it when local conditions warrant. The count does not subtract stars for Moonlight, cloud, haze, nearby lamps, trees, buildings, or atmospheric extinction near the horizon. Those omissions explain why a precise integer on the screen should not become an equally precise expectation for a real session.",
+        "If the contrast motivates a trip, open the linked destination guide and establish a practical observing location with current official access information. Then compare the Moon, a current forecast, the route, and the hours you can actually use. The star model explains one reason darker surroundings can matter; the destination decision still needs evidence about the place and the night. A numerical comparison is most useful when its assumptions remain visible alongside the attractive image."
+      ] },
+    ],
+  },
+  {
+    slug: "january-2027-moonless-stargazing-weekends",
+    title: "January 2027 stargazing weekends: the longest moonless windows",
+    seoDescription: "Find the longest modelled Friday or Saturday moonless window at eight destinations in January 2027, with local dates, exact twilight boundaries, and sampling limits.",
+    standfirst: "Most of these selected destinations favour the weekend of 8–9 January, but Rakiura's Friday result falls a week later. Local twilight and Moon overlap explain the difference.",
+    publishedAt: "2026-12-06",
+    lastReviewedAt: "2026-12-06",
+    readingMinutes: 6,
+    heroDestinationSlug: "death-valley",
+    datasetId: "january-2027-weekend-windows",
+    relatedDestinationSlugs: ["namibrand", "death-valley", "galloway", "jasper", "cherry-springs", "central-idaho", "rakiura", "great-barrier-island"],
+    methodologyNote: "We explicitly selected eight destinations and scanned every night in each committed January 2027 calendar file whose evening date is a Friday or Saturday in the site's local calendar. Selection uses the longest moonlessHours total, then longer totalDarknessHours, then the earliest date. The named site comes from that calendar file and can differ from the climate representative. Dusk and dawn are exact astronomical twilight events at −18° solar altitude; Moon overlap uses ten-minute midpoint samples, scaled when necessary to stay within exact darkness. Dates label the starting evening even if dusk occurs after midnight. Totals do not establish an uninterrupted session. This is not a forecast, an access confirmation, or a ranking of January weather. Published UTC offsets are preserved in the displayed event times.",
+    blocks: [
+      { kind: "prose", heading: "Which weekend leaves the most Moon-free time?", paragraphs: [
+        "At the eight selected destinations, the January calendar gives seven of the longest Friday-or-Saturday moonless totals to the weekend beginning 8 January 2027. Rakiura is the exception, selecting the evening of Friday 15 January. These are geometric comparisons within each destination, not a declaration that one weekend offers the best weather around the world. The method looks only at astronomical darkness and the Moon's position during that darkness.",
+        "The distinction matters if weekends are your fixed constraint. A monthly darkness ranking can select a weekday that you cannot use. Here we retain only nights whose local evening date is Friday or Saturday, then choose the largest moonless total. That makes the question narrower and practical while preserving the original calendar's site coordinates, timezone, twilight calculation, and lunar sampling."
+      ] },
+      { kind: "prose", heading: "The northern and southern rows describe different seasons", paragraphs: [
+        "Galloway's selected Friday night has about twelve moonless hours, while the selected NamibRand Saturday has 7.5. Great Barrier Island's Saturday total is 5.83 hours. These differences come from site-specific darkness and lunar overlap in January, with northern winter and southern summer giving very different amounts of astronomical night. A short southern window is not evidence that the site has a poor artificial-light environment.",
+        "Nor does the longest northern window establish that an all-night session is comfortable or realistic. Our calendar totals do not include cloud, wind, precipitation, local lighting, or visitor operating hours. Check the destination's January climate profile separately. A long Moon-free opportunity can coexist with difficult conditions, and a shorter interval can still fit a modest observing objective if the relevant target is well placed."
+      ] },
+      { kind: "prose", heading: "Keep the evening date attached to events after midnight", paragraphs: [
+        "Rakiura's selected night begins on Friday 15 January, but astronomical dusk occurs just after midnight on Saturday 16 January. The following dawn is also on 16 January. Someone planning only the Friday evening could therefore miss the actual dark interval. The event columns preserve both the calendar date and UTC offset so that a late dusk cannot be mistaken for an earlier start on the labelled evening.",
+        "The Moonless-hours column is still a duration total, not a pair of recommended arrival and departure times. Dusk and dawn bound the astronomical night; they do not prove that the Moon is absent throughout that whole interval. The detailed calendar's moonrise and moonset events are needed to identify the relevant overlap. If your activity requires a continuous block of time, establish that block rather than assuming it follows from the total alone."
+      ] },
+      { kind: "callout", heading: "Friday or Saturday describes the starting evening", body: "A selected Friday night can require observing on Saturday morning. Check the complete local dates, UTC offsets, Moon events, and the hours during which the named observing site may be used." },
+      { kind: "prose", heading: "Use the selected night as a planning anchor", paragraphs: [
+        "Open the destination guide for the specific site in the table before arranging a visit. Calendar selection does not verify nighttime entry, a booking, road access, or an available programme. Some sites are limited or controlled. The astronomy calculation remains informative even where the practical visit needs additional checks, but the existence of a dark interval cannot extend opening hours or establish permission to use a footprint.",
+        "Once the location and permitted hours are clear, check target visibility and a current forecast close to departure. Keep another night available where possible and decide how much of the interval you actually need. The table helps choose a weekend question the calendar can answer precisely enough to be useful. Weather, local conditions, and the traveller's schedule decide whether that calculated opportunity becomes an observing session."
+      ] },
+    ],
+  },
   {
     slug: "high-stargazing-score-moderate-confidence",
     title: "Why a high stargazing score can have only moderate confidence",

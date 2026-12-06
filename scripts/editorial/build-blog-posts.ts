@@ -7,6 +7,9 @@ import type { Era5ClimateSnapshot } from "../../lib/climate/era5/types.js";
 import type { BlackMarbleSnapshot } from "../../lib/darkness/black-marble/types.js";
 import type { DemSnapshot } from "../../lib/elevation/dem/types.js";
 import type { ShortTripScoringConfig } from "../../lib/trips/short-trips.js";
+import { computeSkyComparison, parseCitySkyRows, type CitySkyFile } from "../../lib/astronomy/light-pollution.js";
+import { localDateTimeToUtc } from "../../lib/astronomy/calendar.js";
+import type { BrightStarCatalog, CatalogStar } from "../../lib/astronomy/types.js";
 import { publicPath, readJson, root, writeJson } from "../pipeline/io.js";
 
 interface SeedData { destinations: Destination[]; sites: ObservationSite[] }
@@ -856,6 +859,61 @@ function decemberShortTripReranking(): DatasetOutput {
   };
 }
 
+function cityStarCountComparison(): DatasetOutput {
+  const rows = ["bright-stars", "faint-stars"].flatMap((file) => readJson<{ stars: BrightStarCatalog["stars"] }>(publicPath(`astronomy/${file}.json`)).stars);
+  const stars: CatalogStar[] = [...new Map(rows.map(([id, xEqj, yEqj, zEqj, magnitude, colorIndex]) => [id, { id, xEqj, yEqj, zEqj, magnitude, colorIndex }])).values()];
+  const cities = parseCitySkyRows(readJson<CitySkyFile>(publicPath("astronomy/city-sky.json")).cities);
+  const ids = ["london", "berlin", "madrid", "vienna", "denver", "phoenix", "cape-town", "sydney"];
+  const values = ids.map((id) => {
+    const city = cities.find((item) => item.id === id);
+    if (!city) throw new Error(`${id}: missing committed city estimate`);
+    const instantIso = localDateTimeToUtc("2027-01-09", 0, city.timeZone).toISOString();
+    const comparison = computeSkyComparison({ city, limitingMagnitude: city.limitingMagnitude, instantIso, stars });
+    if (comparison.yours.snapshot.skyCondition !== "night" || comparison.darkest.visibleStars === 0) throw new Error(`${id}: star comparison requires astronomical night and a nonempty reference`);
+    const destination = readJson<ShortTripFile>(publicPath(`short-trips/${id}.json`)).entries[0];
+    if (!destination || !destinationsBySlug.get(destination.destinationSlug)?.active) throw new Error(`${id}: missing active linked destination`);
+    return { city, destination, comparison };
+  });
+  return {
+    metrics: [
+      { label: "City examples", value: String(values.length), note: "00:00 local civil time on 9 January 2027 at each city" },
+      { label: "Catalogue entries", value: stars.length.toLocaleString("en-US"), note: "Unique HIP entries from both published star files" },
+      { label: "Dark-reference limit", value: "6.5 mag", note: "Same coordinates and time; only the assumed magnitude limit changes" },
+    ],
+    block: table("The city model and the same sky under the dark reference", "Counts use the above-horizon catalogue, not field observations. The linked destination comes from the existing city shortlist; the dark-reference calculation remains at the city coordinates.",
+      ["City", "Linked destination", "Estimated city limit", "City-model stars", "Dark-reference stars", "Share retained"],
+      values.map(({ city, destination, comparison }) => [city.name.en, destination.destinationName, String(city.limitingMagnitude), String(comparison.yours.visibleStars), String(comparison.darkest.visibleStars), `${round(comparison.visibleShare * 100)}%`]),
+      "Both catalogues are included once per HIP identifier. These counts omit Moonlight penalties, clouds, extinction, obstructions, and observer differences. The reference is capped by the 6.5 magnitude catalogue ceiling."),
+    relatedDestinationSlugs: [...new Set(values.map(({ destination }) => destination.destinationSlug))],
+  };
+}
+
+function january2027WeekendWindows(): DatasetOutput {
+  const slugs = ["namibrand", "death-valley", "galloway", "jasper", "cherry-springs", "central-idaho", "rakiura", "great-barrier-island"];
+  const values = slugs.map((slug) => {
+    const destination = destinationsBySlug.get(slug);
+    if (!destination?.active) throw new Error(`${slug}: inactive weekend-calendar destination`);
+    const calendar = readJson<CalendarFile>(publicPath(`calendar/${slug}/2027-01.json`));
+    const site = calendar.siteId ? sitesById.get(calendar.siteId) : undefined;
+    if (!site?.active || site.destinationId !== destination.id || calendar.year !== 2027 || calendar.month !== 1) throw new Error(`${slug}: invalid calendar site or period`);
+    const night = calendar.nights.filter((item) => [5, 6].includes(new Date(`${item.dateLocal}T12:00:00Z`).getUTCDay()))
+      .sort((left, right) => right.moonlessHours - left.moonlessHours || right.totalDarknessHours - left.totalDarknessHours || left.dateLocal.localeCompare(right.dateLocal))[0];
+    if (!night || !night.astronomicalDusk || !night.astronomicalDawn || night.moonlessHours <= 0) throw new Error(`${slug}: missing usable weekend twilight window`);
+    return { name: destination.name, site: site.name, night };
+  });
+  return {
+    metrics: [
+      { label: "Destinations compared", value: String(values.length), note: "One January Friday or Saturday evening selected per destination" },
+      { label: "8–9 January selections", value: String(values.filter(({ night }) => ["2027-01-08", "2027-01-09"].includes(night.dateLocal)).length), note: "Local evening dates, not a shared UTC instant" },
+      { label: "Moonless-hour range", value: `${Math.min(...values.map(({ night }) => night.moonlessHours))}–${Math.max(...values.map(({ night }) => night.moonlessHours))} h`, note: "Total Moon-free astronomical darkness; continuity is not established" },
+    ],
+    block: table("The selected January weekend nights", "Local event timestamps retain their dates and UTC offsets. The evening label can precede the date of astronomical dusk; both duration columns are in hours.",
+      ["Destination", "Calendar site", "Evening date", "Astronomical dusk", "Astronomical dawn", "Dark hours", "Moonless hours"],
+      values.map(({ name, site, night }) => [name, site, night.dateLocal, night.astronomicalDusk!, night.astronomicalDawn!, String(night.totalDarknessHours), String(night.moonlessHours)]),
+      "Selection maximises moonless total among local Friday and Saturday evenings, then total darkness, then earlier date. Twilight boundaries are not the Moon-free session boundaries. No weather or access is inferred."),
+  };
+}
+
 const builders = {
   "monthly-atlas": monthlyAtlas,
   "darkness-versus-clear": darknessVersusClear,
@@ -881,6 +939,8 @@ const builders = {
   "local-versus-regional-radiance": localVersusRegionalRadiance,
   "score-versus-confidence": scoreVersusConfidence,
   "december-short-trip-reranking": decemberShortTripReranking,
+  "city-star-count-comparison": cityStarCountComparison,
+  "january-2027-weekend-windows": january2027WeekendWindows,
 };
 
 const posts = blogPostSources.map((source): BlogPost => {
