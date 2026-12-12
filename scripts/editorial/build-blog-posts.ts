@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { Body, Observer, SearchRiseSet } from "astronomy-engine";
 
 import { blogPostSources } from "../../data-config/editorial/blog-posts.js";
 import type { BlogMetric, BlogPost, BlogPostBlock, BlogPostSummary, CalendarFile, Destination, ImageManifest, MeteorShowerEvent, MonthlySiteScore, ObservationSite, ShortTripFile } from "../../lib/data/types.js";
@@ -8,7 +9,9 @@ import type { BlackMarbleSnapshot } from "../../lib/darkness/black-marble/types.
 import type { DemSnapshot } from "../../lib/elevation/dem/types.js";
 import type { ShortTripScoringConfig } from "../../lib/trips/short-trips.js";
 import { computeSkyComparison, parseCitySkyRows, type CitySkyFile } from "../../lib/astronomy/light-pollution.js";
-import { localDateTimeToUtc } from "../../lib/astronomy/calendar.js";
+import { buildCalendarNight, localDateTimeToUtc, localIso, type CalendarConfig } from "../../lib/astronomy/calendar.js";
+import { computeSky } from "../../lib/astronomy/compute-sky.js";
+import { j2000AltitudeDeg } from "../../lib/astronomy/milky-way.js";
 import type { BrightStarCatalog, CatalogStar } from "../../lib/astronomy/types.js";
 import { publicPath, readJson, root, writeJson } from "../pipeline/io.js";
 
@@ -914,6 +917,66 @@ function january2027WeekendWindows(): DatasetOutput {
   };
 }
 
+function sunsetToAstronomicalDusk(): DatasetOutput {
+  const config = readJson<CalendarConfig>(resolve(root, "data-config/astronomy/calendar-config.json"));
+  const slugs = ["namibrand", "death-valley", "galloway", "jasper", "cherry-springs", "central-idaho", "rakiura", "great-barrier-island"];
+  const values = slugs.map((slug) => {
+    const { destination, site, dataStatus } = context(slug);
+    if (!destination.active || !site.active || dataStatus !== "real") throw new Error(`${slug}: requires an active real-data observing site`);
+    const dates = ["2027-01-08", "2027-07-03"].map((dateLocal) => {
+      const night = buildCalendarNight({ site, dateLocal, timezone: destination.timezone, config });
+      const sunset = SearchRiseSet(Body.Sun, new Observer(site.lat, site.lon, site.elevationM ?? 0), -1, localDateTimeToUtc(dateLocal, 12, destination.timezone), 1)?.date;
+      if (!sunset) throw new Error(`${slug}/${dateLocal}: missing sunset`);
+      if (night.astronomicalDusk === null) {
+        if (night.totalDarknessHours !== 0) throw new Error(`${slug}/${dateLocal}: missing dusk requires explicit review`);
+        return { dusk: "No astronomical night", minutes: null };
+      }
+      const minutes = (Date.parse(night.astronomicalDusk) - sunset.getTime()) / 60_000;
+      if (minutes < 0 || !Number.isFinite(minutes)) throw new Error(`${slug}/${dateLocal}: invalid dusk delay`);
+      return { dusk: night.astronomicalDusk, minutes: Math.round(minutes) };
+    });
+    return { name: destination.name, site: site.name, dates };
+  });
+  const waits = values.flatMap(({ dates }) => dates.flatMap(({ minutes }) => minutes === null ? [] : [minutes]));
+  return {
+    metrics: [
+      { label: "Sites compared", value: String(values.length), note: "Each representative point is held fixed across both dates" },
+      { label: "Calculated wait range", value: `${Math.min(...waits)}–${Math.max(...waits)} min`, note: "Sunset to astronomical dusk, where dusk occurs" },
+      { label: "July nights without darkness", value: String(values.filter(({ dates }) => dates[1].minutes === null).length), note: "3 July 2027 at the selected sites, not every summer date" },
+    ],
+    block: table("Two dates, different waits after sunset", "January means the evening starting 8 January 2027; July means 3 July 2027. Waits are rounded elapsed minutes. Dusk timestamps retain the local date and UTC offset.",
+      ["Destination", "Fixed observing site", "January wait (min)", "July wait (min)", "January dusk", "July dusk"],
+      values.map(({ name, site, dates }) => [name, site, dates[0].minutes === null ? "No astronomical night" : String(dates[0].minutes), dates[1].minutes === null ? "No astronomical night" : String(dates[1].minutes), dates[0].dusk, dates[1].dusk]),
+      "The same point is calculated on both dates with the existing astronomy engine. An absent astronomical night is not missing weather data. Model horizons and atmospheric assumptions do not establish onsite visibility."),
+  };
+}
+
+function quadrantids2027PeakGeometry(): DatasetOutput {
+  const event = readJson<MeteorShowerEvent>(publicPath("events/meteor-showers/2027/quadrantids.json"));
+  const config = readJson<{ astronomicalTwilightDeg: number; minimumRadiantAltitudeDeg: number }>(resolve(root, "data-config/astronomy/meteor-scoring.json"));
+  if (event.peakUtc !== "2027-01-04T03:25:00Z" || event.radiantFrame !== "J2000" || config.astronomicalTwilightDeg !== -18 || config.minimumRadiantAltitudeDeg !== 20) throw new Error("Review Quadrantid article after event or geometry-threshold changes");
+  const instant = new Date(event.peakUtc);
+  const slugs = ["gobi", "natural-bridges", "death-valley", "galloway", "jasper", "hanle", "cherry-springs", "namibrand"];
+  const values = slugs.map((slug) => {
+    const { destination, site, dataStatus } = context(slug);
+    if (!destination.active || !site.active || dataStatus !== "real") throw new Error(`${slug}: requires an active real-data observing site`);
+    const sky = computeSky({ id: site.id, destinationId: destination.id, destinationSlug: slug, destinationName: destination.name, siteId: site.id, siteName: site.name, label: destination.name, lat: site.lat, lon: site.lon, elevationM: site.elevationM, timeZone: destination.timezone }, instant.toISOString(), []);
+    const radiant = j2000AltitudeDeg(instant, new Observer(site.lat, site.lon, site.elevationM ?? 0), event.radiantRaDeg / 15, event.radiantDecDeg);
+    return { name: destination.name, site: site.name, local: localIso(instant, destination.timezone), sun: sky.sun.altitudeDeg, moon: sky.moon.altitudeDeg, radiant, qualifies: sky.sun.altitudeDeg < config.astronomicalTwilightDeg && radiant >= config.minimumRadiantAltitudeDeg };
+  });
+  return {
+    metrics: [
+      { label: "Nominal peak", value: "4 Jan · 03:25 UT", note: "IMO source reference for the 2027 Quadrantids" },
+      { label: "Selected sites", value: String(values.length), note: "Same global instant, different local observing geometry" },
+      { label: "Dark + radiant ≥20°", value: String(values.filter(({ qualifies }) => qualifies).length), note: "Geometric screen only; does not test Moonlight or weather" },
+    ],
+    block: table("The local sky at the nominal Quadrantid maximum", "Altitudes are degrees above the model horizon; negative values are below it. The final screen uses unrounded values, while displayed altitudes are rounded to one decimal.",
+      ["Destination", "Representative site", "Local peak time", "Sun altitude", "Radiant altitude", "Moon altitude", "Dark + radiant ≥20°"],
+      values.map(({ name, site, local, sun, radiant, moon, qualifies }) => [name, site, local, String(round(sun)), String(round(radiant)), String(round(moon)), qualifies ? "Yes" : "No"]),
+      "The IMO gives about 2.5 hours of timing uncertainty. This is a snapshot at a nominal instant, not an observed maximum, all-night score, visibility guarantee, or meteor-rate prediction."),
+  };
+}
+
 const builders = {
   "monthly-atlas": monthlyAtlas,
   "darkness-versus-clear": darknessVersusClear,
@@ -941,6 +1004,8 @@ const builders = {
   "december-short-trip-reranking": decemberShortTripReranking,
   "city-star-count-comparison": cityStarCountComparison,
   "january-2027-weekend-windows": january2027WeekendWindows,
+  "sunset-to-astronomical-dusk": sunsetToAstronomicalDusk,
+  "quadrantids-2027-peak-geometry": quadrantids2027PeakGeometry,
 };
 
 const posts = blogPostSources.map((source): BlogPost => {

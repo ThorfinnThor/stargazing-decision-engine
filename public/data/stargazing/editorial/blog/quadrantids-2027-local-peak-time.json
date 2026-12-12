@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "slug": "quadrantids-2027-local-peak-time",
+  "title": "Quadrantids 2027: why the local peak time matters",
+  "seoDescription": "Compare Sun, Moon, and radiant positions at the nominal Quadrantid maximum across eight sites. Learn why a strong whole-night score does not establish visibility at peak.",
+  "standfirst": "The nominal maximum is 4 January at 03:25 UT. At that same instant Gobi is in daylight, several North American sites have a low radiant, and Galloway has darkness with a much higher radiant.",
+  "publishedAt": "2026-12-12",
+  "lastReviewedAt": "2026-12-12",
+  "readingMinutes": 6,
+  "heroDestinationSlug": "galloway",
+  "datasetId": "quadrantids-2027-peak-geometry",
+  "relatedDestinationSlugs": [
+    "gobi",
+    "natural-bridges",
+    "death-valley",
+    "galloway",
+    "jasper",
+    "hanle",
+    "cherry-springs",
+    "namibrand"
+  ],
+  "methodologyNote": "At eight explicitly selected climate-representative sites, we evaluate the committed Quadrantid peakUtc instant, 2027-01-04T03:25:00Z, using the existing computeSky and j2000AltitudeDeg functions. Sun and Moon altitudes use the sky engine's horizon calculation; the fixed shower radiant uses the committed J2000 coordinates, RA 230° and Dec +49°, without atmospheric refraction. Local timestamps preserve dates and offsets. The final column tests Sun altitude below −18° and radiant altitude at least 20°, using unrounded values; it does not apply a Moon or weather test. This is an instant comparison rather than the meteor pipeline's whole-night score, and the sites need not match its event-ranked sites. The IMO calendar lists about 2.5 hours of peak-timing uncertainty; this instant is not an exact observed maximum or a hard timing guarantee. This is not a forecast of weather or meteor counts. Source: International Meteor Organization 2027 Meteor Shower Calendar, page 4, https://www.imo.net/files/meteor-shower/cal2027.pdf.",
+  "blocks": [
+    {
+      "kind": "prose",
+      "heading": "One global instant, very different local skies",
+      "paragraphs": [
+        "The nominal Quadrantid maximum in our committed 2027 source is 03:25 UT on 4 January. Converted to Gobi's local time, that is 11:25 in the morning. The Sun is roughly twenty degrees above the horizon at the representative site. At Natural Bridges the same instant is 20:25 on 3 January, with a dark sky but the model radiant still below the horizon. The calendar date and the local observing geometry are both essential to interpreting a peak listing.",
+        "The eight rows hold that global instant fixed and change the observing location. They are deliberately not another destination ranking. A site with long darkness sometime during the surrounding night may have poor geometry at the nominal peak itself. Conversely, a place with less favourable historical cloud conditions may be geometrically well placed at that moment. The table separates those questions so that a high night-level score does not become an assumption about peak-time visibility."
+      ]
+    },
+    {
+      "kind": "table",
+      "heading": "The local sky at the nominal Quadrantid maximum",
+      "introduction": "Altitudes are degrees above the model horizon; negative values are below it. The final screen uses unrounded values, while displayed altitudes are rounded to one decimal.",
+      "columns": [
+        "Destination",
+        "Representative site",
+        "Local peak time",
+        "Sun altitude",
+        "Radiant altitude",
+        "Moon altitude",
+        "Dark + radiant ≥20°"
+      ],
+      "rows": [
+        [
+          "Gobi Desert",
+          "Gobi desert observing area",
+          "2027-01-04T11:25:00+08:00",
+          "19.7",
+          "70.1",
+          "18.5",
+          "No"
+        ],
+        [
+          "Natural Bridges",
+          "Natural Bridges Visitor Center parking lot",
+          "2027-01-03T20:25:00-07:00",
+          "-37",
+          "-3.4",
+          "-72.7",
+          "No"
+        ],
+        [
+          "Death Valley",
+          "Death Valley dark-sky area",
+          "2027-01-03T19:25:00-08:00",
+          "-31.4",
+          "-3.9",
+          "-68.5",
+          "No"
+        ],
+        [
+          "Galloway Forest",
+          "Galloway dark-sky park",
+          "2027-01-04T03:25:00+00:00",
+          "-43.3",
+          "43.2",
+          "-21.6",
+          "Yes"
+        ],
+        [
+          "Jasper National Park",
+          "Medicine Lake observing area",
+          "2027-01-03T20:25:00-07:00",
+          "-31.2",
+          "12.4",
+          "-58.2",
+          "No"
+        ],
+        [
+          "Hanle",
+          "Hanle high-altitude observing area",
+          "2027-01-04T08:55:00+05:30",
+          "16.2",
+          "73.7",
+          "30.4",
+          "No"
+        ],
+        [
+          "Cherry Springs",
+          "Cherry Springs Overnight Astronomy Observation Field",
+          "2027-01-03T22:25:00-05:00",
+          "-60.1",
+          "3.6",
+          "-69.2",
+          "No"
+        ],
+        [
+          "NamibRand",
+          "NamibRand reserve observing zone",
+          "2027-01-04T05:25:00+02:00",
+          "-10.2",
+          "-0.9",
+          "27.2",
+          "No"
+        ]
+      ],
+      "note": "The IMO gives about 2.5 hours of timing uncertainty. This is a snapshot at a nominal instant, not an observed maximum, all-night score, visibility guarantee, or meteor-rate prediction."
+    },
+    {
+      "kind": "prose",
+      "heading": "Darkness and radiant altitude need to coincide",
+      "paragraphs": [
+        "Galloway's representative site has the Sun about 43 degrees below the horizon and the radiant about 43 degrees above it at the reference instant. Jasper has darkness too, but its radiant is only about twelve degrees high. Cherry Springs' radiant is lower still, around four degrees. These differences exist before the calculation considers a single cloud, local lamp, or observing obstruction.",
+        "The final column uses the website's thresholds for astronomical darkness and a useful radiant altitude of twenty degrees. It is a transparent geometric screen, not an assurance of a good session. The Moon's altitude is displayed separately, and the test does not include its effects. A negative radiant altitude or a failed threshold also should not be turned into a prediction of the exact meteor count. This calculation describes positions, not the shower's observed activity profile."
+      ]
+    },
+    {
+      "kind": "prose",
+      "heading": "Why the ordinary event score can tell a different story",
+      "paragraphs": [
+        "The meteor event pipeline evaluates the local night associated with the source maximum. Its score combines historical monthly sky quality, Moon conditions, and radiant duration and altitude across that night. It does not evaluate only the single nominal peak instant. Gobi's strong night-level result can therefore coexist with daylight at the time shown here. The two calculations have different time windows and should be read together rather than treated as competing verdicts.",
+        "This article also uses each destination's climate-representative site, while the event ranking may select another eligible site in the same destination. The named sites remain explicit in the method and source files. A broad region is not one interchangeable observing footprint, and neither a regional reputation nor a good night-level score establishes which location and hours will work for the particular session you intend."
+      ]
+    },
+    {
+      "kind": "callout",
+      "heading": "03:25 UT is a reference time, not an appointment with the maximum",
+      "body": "The IMO calendar notes approximately 2.5 hours of timing uncertainty. Examine a useful interval around the reference time rather than making a trip depend on one calculated minute."
+    },
+    {
+      "kind": "prose",
+      "heading": "Plan around the usable interval and the actual site",
+      "paragraphs": [
+        "Use the local timestamp to identify the correct evening and following morning, then check how the radiant rises and how twilight changes over the hours you can observe. The table alone does not establish an optimum start time, the duration of enhanced activity, or whether the nominal timing will hold. Its purpose is to reveal where a simple reading of the peak's date hides a daylight or low-radiant problem.",
+        "Before arranging a session, read the destination guide's official access sources for the named observing area and check a current forecast close to departure. Keep the historical climate component separate from the date-specific geometry. A geometrically promising row can still be cloudy, unavailable, or unsuitable for your group. The practical advantage of translating the peak properly is that it lets you test those remaining constraints against the right local hours."
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "label": "Nominal peak",
+      "value": "4 Jan · 03:25 UT",
+      "note": "IMO source reference for the 2027 Quadrantids"
+    },
+    {
+      "label": "Selected sites",
+      "value": "8",
+      "note": "Same global instant, different local observing geometry"
+    },
+    {
+      "label": "Dark + radiant ≥20°",
+      "value": "1",
+      "note": "Geometric screen only; does not test Moonlight or weather"
+    }
+  ]
+}

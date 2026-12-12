@@ -7,7 +7,7 @@ export interface BlogPostSource {
   lastReviewedAt: string;
   readingMinutes: number;
   heroDestinationSlug: string;
-  datasetId: "monthly-atlas" | "darkness-versus-clear" | "altitude-versus-darkness" | "longest-night-versus-best-month" | "access-versus-score" | "dew-risk-spectrum" | "wind-risk-spectrum" | "seasonal-score-stability" | "good-versus-clear-night" | "best-month-temperature-range" | "meteor-showers-2027" | "milky-way-windows-2027" | "driest-versus-best-month" | "multi-night-clear-expectation" | "sky-quality-versus-comfort" | "short-trip-city-reach" | "night-temperature-percentiles" | "summer-astronomical-darkness" | "within-destination-sites" | "clear-hours-versus-nights" | "moon-phase-versus-moonless-hours" | "local-versus-regional-radiance" | "score-versus-confidence" | "december-short-trip-reranking" | "city-star-count-comparison" | "january-2027-weekend-windows";
+  datasetId: "monthly-atlas" | "darkness-versus-clear" | "altitude-versus-darkness" | "longest-night-versus-best-month" | "access-versus-score" | "dew-risk-spectrum" | "wind-risk-spectrum" | "seasonal-score-stability" | "good-versus-clear-night" | "best-month-temperature-range" | "meteor-showers-2027" | "milky-way-windows-2027" | "driest-versus-best-month" | "multi-night-clear-expectation" | "sky-quality-versus-comfort" | "short-trip-city-reach" | "night-temperature-percentiles" | "summer-astronomical-darkness" | "within-destination-sites" | "clear-hours-versus-nights" | "moon-phase-versus-moonless-hours" | "local-versus-regional-radiance" | "score-versus-confidence" | "december-short-trip-reranking" | "city-star-count-comparison" | "january-2027-weekend-windows" | "sunset-to-astronomical-dusk" | "quadrantids-2027-peak-geometry";
   relatedDestinationSlugs: string[];
   methodologyNote: string;
   blocks: Array<
@@ -17,6 +17,70 @@ export interface BlogPostSource {
 }
 
 export const blogPostSources: BlogPostSource[] = [
+  {
+    slug: "how-long-after-sunset-for-stargazing",
+    title: "How long after sunset is it dark enough for stargazing?",
+    seoDescription: "Compare sunset-to-astronomical-dusk delays at eight observing sites on two 2027 dates. See why a fixed wait after sunset can fail across seasons and latitudes.",
+    standfirst: "In these examples, astronomical darkness begins 82 to 161 minutes after sunset where it occurs at all. The interval depends on the site and date, so one fixed waiting time is a poor planning rule.",
+    publishedAt: "2026-12-12",
+    lastReviewedAt: "2026-12-12",
+    readingMinutes: 6,
+    heroDestinationSlug: "rakiura",
+    datasetId: "sunset-to-astronomical-dusk",
+    relatedDestinationSlugs: ["namibrand", "death-valley", "galloway", "jasper", "cherry-springs", "central-idaho", "rakiura", "great-barrier-island"],
+    methodologyNote: "For eight explicitly selected climate-representative sites, we calculate sunset and astronomical dusk on evenings beginning 8 January and 3 July 2027. Each site is held fixed across the two dates. Sunset uses Astronomy Engine SearchRiseSet for the Sun with the pipeline's observer coordinates and elevation; dusk uses the existing buildCalendarNight function and approved −18° twilight configuration. Waits are elapsed minutes rounded to the nearest whole minute. Missing dusk is labelled no astronomical night only when the calculated dark-hour total is zero. Event timestamps retain local dates and UTC offsets. This is not a forecast or a measurement of actual lighting, terrain horizons, or visibility. Twilight definitions: US Naval Observatory, https://aa.usno.navy.mil/faq/RST_defs.",
+    blocks: [
+      { kind: "prose", heading: "Sunset starts a transition, not full darkness", paragraphs: [
+        "Death Valley's selected site reaches astronomical dusk about 92 minutes after sunset on 8 January 2027 and 110 minutes after sunset on 3 July. At Rakiura's representative site, the corresponding waits are about 161 and 111 minutes. These calculated examples make a practical point: arriving an hour after sunset does not establish that the astronomical night has begun, even when the location is well away from artificial light.",
+        "Astronomical dusk is the evening boundary at which the Sun's centre reaches eighteen degrees below the model horizon. Sunset is a different event, associated with the solar disk disappearing at the horizon. The interval between them contains twilight. Bright objects can become visible during that transition, but a plan built around faint targets needs to distinguish the first visible stars from the deeper darkness marked by astronomical dusk."
+      ] },
+      { kind: "prose", heading: "The same observing point needs different waits", paragraphs: [
+        "The table holds each observing location fixed and changes only the date. This avoids attributing a seasonal difference to a move between viewpoints. Northern and southern examples shift in different ways because January and July occupy opposite seasons in the two hemispheres. A long winter night does not imply a universally short twilight, and a familiar sunset time does not establish how quickly the sky reaches the astronomical threshold.",
+        "Central Idaho's selected point takes about 105 minutes in the January example and 144 minutes in July. Cherry Springs changes from about 99 to 129 minutes. These are elapsed intervals rather than civil clock readings, so a change of UTC offset does not by itself create the difference. The local dusk columns still retain their offsets and complete dates, because the actual time on the clock is what matters when arranging arrival and permitted observing hours."
+      ] },
+      { kind: "prose", heading: "Sometimes waiting longer does not produce astronomical night", paragraphs: [
+        "Galloway and Jasper have no astronomical-night interval in the 3 July calculation. They still have sunset, but the Sun does not descend far enough to provide the model's fully dark period. Those cells are not missing weather observations and are not estimates of an unusually long waiting time. The relevant astronomical event does not occur during the selected observing night.",
+        "Rakiura presents a different calendar problem. Its January dusk is after midnight on 9 January even though the observing night is labelled by the evening of 8 January. The date rollover matters if your plan ends at midnight or your site's access does. A regional darkness score cannot solve either issue: artificial-light exposure, seasonal twilight, and the hours you may use a site are separate constraints."
+      ] },
+      { kind: "callout", heading: "Use the dusk event for your date and site", body: "A fixed delay after sunset can miss a late dusk, a date rollover, or a night with no astronomical darkness. The calculated threshold also does not remove Moonlight, cloud, or local lighting." },
+      { kind: "prose", heading: "Build the evening around the kind of observing you want", paragraphs: [
+        "For an introductory session focused on bright objects, you may not need to wait for the full astronomical-night interval. For faint-sky work, check the exact dusk and dawn before choosing the session length. The two dates shown here are examples, not universal seasonal limits. Use the website calendar for your actual visit rather than carrying one row's delay into a different month or another location in the same large destination.",
+        "The calculations assume a model horizon. Hills, trees, buildings, and atmospheric conditions can change what you see and when the Sun disappears from your particular viewpoint. Confirm current access through the destination's official sources, then check the Moon, target visibility, and a current forecast for the relevant hours. An appropriate arrival time leaves room for setup, but only the complete observing window tells you whether the intended session fits."
+      ] },
+    ],
+  },
+  {
+    slug: "quadrantids-2027-local-peak-time",
+    title: "Quadrantids 2027: why the local peak time matters",
+    seoDescription: "Compare Sun, Moon, and radiant positions at the nominal Quadrantid maximum across eight sites. Learn why a strong whole-night score does not establish visibility at peak.",
+    standfirst: "The nominal maximum is 4 January at 03:25 UT. At that same instant Gobi is in daylight, several North American sites have a low radiant, and Galloway has darkness with a much higher radiant.",
+    publishedAt: "2026-12-12",
+    lastReviewedAt: "2026-12-12",
+    readingMinutes: 6,
+    heroDestinationSlug: "galloway",
+    datasetId: "quadrantids-2027-peak-geometry",
+    relatedDestinationSlugs: ["gobi", "natural-bridges", "death-valley", "galloway", "jasper", "hanle", "cherry-springs", "namibrand"],
+    methodologyNote: "At eight explicitly selected climate-representative sites, we evaluate the committed Quadrantid peakUtc instant, 2027-01-04T03:25:00Z, using the existing computeSky and j2000AltitudeDeg functions. Sun and Moon altitudes use the sky engine's horizon calculation; the fixed shower radiant uses the committed J2000 coordinates, RA 230° and Dec +49°, without atmospheric refraction. Local timestamps preserve dates and offsets. The final column tests Sun altitude below −18° and radiant altitude at least 20°, using unrounded values; it does not apply a Moon or weather test. This is an instant comparison rather than the meteor pipeline's whole-night score, and the sites need not match its event-ranked sites. The IMO calendar lists about 2.5 hours of peak-timing uncertainty; this instant is not an exact observed maximum or a hard timing guarantee. This is not a forecast of weather or meteor counts. Source: International Meteor Organization 2027 Meteor Shower Calendar, page 4, https://www.imo.net/files/meteor-shower/cal2027.pdf.",
+    blocks: [
+      { kind: "prose", heading: "One global instant, very different local skies", paragraphs: [
+        "The nominal Quadrantid maximum in our committed 2027 source is 03:25 UT on 4 January. Converted to Gobi's local time, that is 11:25 in the morning. The Sun is roughly twenty degrees above the horizon at the representative site. At Natural Bridges the same instant is 20:25 on 3 January, with a dark sky but the model radiant still below the horizon. The calendar date and the local observing geometry are both essential to interpreting a peak listing.",
+        "The eight rows hold that global instant fixed and change the observing location. They are deliberately not another destination ranking. A site with long darkness sometime during the surrounding night may have poor geometry at the nominal peak itself. Conversely, a place with less favourable historical cloud conditions may be geometrically well placed at that moment. The table separates those questions so that a high night-level score does not become an assumption about peak-time visibility."
+      ] },
+      { kind: "prose", heading: "Darkness and radiant altitude need to coincide", paragraphs: [
+        "Galloway's representative site has the Sun about 43 degrees below the horizon and the radiant about 43 degrees above it at the reference instant. Jasper has darkness too, but its radiant is only about twelve degrees high. Cherry Springs' radiant is lower still, around four degrees. These differences exist before the calculation considers a single cloud, local lamp, or observing obstruction.",
+        "The final column uses the website's thresholds for astronomical darkness and a useful radiant altitude of twenty degrees. It is a transparent geometric screen, not an assurance of a good session. The Moon's altitude is displayed separately, and the test does not include its effects. A negative radiant altitude or a failed threshold also should not be turned into a prediction of the exact meteor count. This calculation describes positions, not the shower's observed activity profile."
+      ] },
+      { kind: "prose", heading: "Why the ordinary event score can tell a different story", paragraphs: [
+        "The meteor event pipeline evaluates the local night associated with the source maximum. Its score combines historical monthly sky quality, Moon conditions, and radiant duration and altitude across that night. It does not evaluate only the single nominal peak instant. Gobi's strong night-level result can therefore coexist with daylight at the time shown here. The two calculations have different time windows and should be read together rather than treated as competing verdicts.",
+        "This article also uses each destination's climate-representative site, while the event ranking may select another eligible site in the same destination. The named sites remain explicit in the method and source files. A broad region is not one interchangeable observing footprint, and neither a regional reputation nor a good night-level score establishes which location and hours will work for the particular session you intend."
+      ] },
+      { kind: "callout", heading: "03:25 UT is a reference time, not an appointment with the maximum", body: "The IMO calendar notes approximately 2.5 hours of timing uncertainty. Examine a useful interval around the reference time rather than making a trip depend on one calculated minute." },
+      { kind: "prose", heading: "Plan around the usable interval and the actual site", paragraphs: [
+        "Use the local timestamp to identify the correct evening and following morning, then check how the radiant rises and how twilight changes over the hours you can observe. The table alone does not establish an optimum start time, the duration of enhanced activity, or whether the nominal timing will hold. Its purpose is to reveal where a simple reading of the peak's date hides a daylight or low-radiant problem.",
+        "Before arranging a session, read the destination guide's official access sources for the named observing area and check a current forecast close to departure. Keep the historical climate component separate from the date-specific geometry. A geometrically promising row can still be cloudy, unavailable, or unsuitable for your group. The practical advantage of translating the peak properly is that it lets you test those remaining constraints against the right local hours."
+      ] },
+    ],
+  },
   {
     slug: "how-many-stars-city-sky-comparison",
     title: "How many stars disappear in our city-sky comparison?",

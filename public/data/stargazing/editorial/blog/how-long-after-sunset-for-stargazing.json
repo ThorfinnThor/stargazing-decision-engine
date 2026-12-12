@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "slug": "how-long-after-sunset-for-stargazing",
+  "title": "How long after sunset is it dark enough for stargazing?",
+  "seoDescription": "Compare sunset-to-astronomical-dusk delays at eight observing sites on two 2027 dates. See why a fixed wait after sunset can fail across seasons and latitudes.",
+  "standfirst": "In these examples, astronomical darkness begins 82 to 161 minutes after sunset where it occurs at all. The interval depends on the site and date, so one fixed waiting time is a poor planning rule.",
+  "publishedAt": "2026-12-12",
+  "lastReviewedAt": "2026-12-12",
+  "readingMinutes": 6,
+  "heroDestinationSlug": "rakiura",
+  "datasetId": "sunset-to-astronomical-dusk",
+  "relatedDestinationSlugs": [
+    "namibrand",
+    "death-valley",
+    "galloway",
+    "jasper",
+    "cherry-springs",
+    "central-idaho",
+    "rakiura",
+    "great-barrier-island"
+  ],
+  "methodologyNote": "For eight explicitly selected climate-representative sites, we calculate sunset and astronomical dusk on evenings beginning 8 January and 3 July 2027. Each site is held fixed across the two dates. Sunset uses Astronomy Engine SearchRiseSet for the Sun with the pipeline's observer coordinates and elevation; dusk uses the existing buildCalendarNight function and approved −18° twilight configuration. Waits are elapsed minutes rounded to the nearest whole minute. Missing dusk is labelled no astronomical night only when the calculated dark-hour total is zero. Event timestamps retain local dates and UTC offsets. This is not a forecast or a measurement of actual lighting, terrain horizons, or visibility. Twilight definitions: US Naval Observatory, https://aa.usno.navy.mil/faq/RST_defs.",
+  "blocks": [
+    {
+      "kind": "prose",
+      "heading": "Sunset starts a transition, not full darkness",
+      "paragraphs": [
+        "Death Valley's selected site reaches astronomical dusk about 92 minutes after sunset on 8 January 2027 and 110 minutes after sunset on 3 July. At Rakiura's representative site, the corresponding waits are about 161 and 111 minutes. These calculated examples make a practical point: arriving an hour after sunset does not establish that the astronomical night has begun, even when the location is well away from artificial light.",
+        "Astronomical dusk is the evening boundary at which the Sun's centre reaches eighteen degrees below the model horizon. Sunset is a different event, associated with the solar disk disappearing at the horizon. The interval between them contains twilight. Bright objects can become visible during that transition, but a plan built around faint targets needs to distinguish the first visible stars from the deeper darkness marked by astronomical dusk."
+      ]
+    },
+    {
+      "kind": "table",
+      "heading": "Two dates, different waits after sunset",
+      "introduction": "January means the evening starting 8 January 2027; July means 3 July 2027. Waits are rounded elapsed minutes. Dusk timestamps retain the local date and UTC offset.",
+      "columns": [
+        "Destination",
+        "Fixed observing site",
+        "January wait (min)",
+        "July wait (min)",
+        "January dusk",
+        "July dusk"
+      ],
+      "rows": [
+        [
+          "NamibRand",
+          "NamibRand reserve observing zone",
+          "88",
+          "82",
+          "2027-01-08T21:18:46+02:00",
+          "2027-07-03T19:40:36+02:00"
+        ],
+        [
+          "Death Valley",
+          "Death Valley dark-sky area",
+          "92",
+          "110",
+          "2027-01-08T18:20:39-08:00",
+          "2027-07-03T21:59:41-07:00"
+        ],
+        [
+          "Galloway Forest",
+          "Galloway dark-sky park",
+          "136",
+          "No astronomical night",
+          "2027-01-08T18:24:01+00:00",
+          "No astronomical night"
+        ],
+        [
+          "Jasper National Park",
+          "Medicine Lake observing area",
+          "127",
+          "No astronomical night",
+          "2027-01-08T19:02:04-07:00",
+          "No astronomical night"
+        ],
+        [
+          "Cherry Springs",
+          "Cherry Springs Overnight Astronomy Observation Field",
+          "99",
+          "129",
+          "2027-01-08T18:37:23-05:00",
+          "2027-07-03T22:57:48-04:00"
+        ],
+        [
+          "Central Idaho",
+          "Stanley Lake day-use area",
+          "105",
+          "144",
+          "2027-01-08T19:02:55-07:00",
+          "2027-07-03T23:50:51-06:00"
+        ],
+        [
+          "Rakiura Stewart Island",
+          "Observation Rock viewing platform",
+          "161",
+          "111",
+          "2027-01-09T00:25:01+13:00",
+          "2027-07-03T19:00:27+12:00"
+        ],
+        [
+          "Aotea Great Barrier Island",
+          "Medlands Beach",
+          "108",
+          "92",
+          "2027-01-08T22:26:49+13:00",
+          "2027-07-03T18:46:22+12:00"
+        ]
+      ],
+      "note": "The same point is calculated on both dates with the existing astronomy engine. An absent astronomical night is not missing weather data. Model horizons and atmospheric assumptions do not establish onsite visibility."
+    },
+    {
+      "kind": "prose",
+      "heading": "The same observing point needs different waits",
+      "paragraphs": [
+        "The table holds each observing location fixed and changes only the date. This avoids attributing a seasonal difference to a move between viewpoints. Northern and southern examples shift in different ways because January and July occupy opposite seasons in the two hemispheres. A long winter night does not imply a universally short twilight, and a familiar sunset time does not establish how quickly the sky reaches the astronomical threshold.",
+        "Central Idaho's selected point takes about 105 minutes in the January example and 144 minutes in July. Cherry Springs changes from about 99 to 129 minutes. These are elapsed intervals rather than civil clock readings, so a change of UTC offset does not by itself create the difference. The local dusk columns still retain their offsets and complete dates, because the actual time on the clock is what matters when arranging arrival and permitted observing hours."
+      ]
+    },
+    {
+      "kind": "prose",
+      "heading": "Sometimes waiting longer does not produce astronomical night",
+      "paragraphs": [
+        "Galloway and Jasper have no astronomical-night interval in the 3 July calculation. They still have sunset, but the Sun does not descend far enough to provide the model's fully dark period. Those cells are not missing weather observations and are not estimates of an unusually long waiting time. The relevant astronomical event does not occur during the selected observing night.",
+        "Rakiura presents a different calendar problem. Its January dusk is after midnight on 9 January even though the observing night is labelled by the evening of 8 January. The date rollover matters if your plan ends at midnight or your site's access does. A regional darkness score cannot solve either issue: artificial-light exposure, seasonal twilight, and the hours you may use a site are separate constraints."
+      ]
+    },
+    {
+      "kind": "callout",
+      "heading": "Use the dusk event for your date and site",
+      "body": "A fixed delay after sunset can miss a late dusk, a date rollover, or a night with no astronomical darkness. The calculated threshold also does not remove Moonlight, cloud, or local lighting."
+    },
+    {
+      "kind": "prose",
+      "heading": "Build the evening around the kind of observing you want",
+      "paragraphs": [
+        "For an introductory session focused on bright objects, you may not need to wait for the full astronomical-night interval. For faint-sky work, check the exact dusk and dawn before choosing the session length. The two dates shown here are examples, not universal seasonal limits. Use the website calendar for your actual visit rather than carrying one row's delay into a different month or another location in the same large destination.",
+        "The calculations assume a model horizon. Hills, trees, buildings, and atmospheric conditions can change what you see and when the Sun disappears from your particular viewpoint. Confirm current access through the destination's official sources, then check the Moon, target visibility, and a current forecast for the relevant hours. An appropriate arrival time leaves room for setup, but only the complete observing window tells you whether the intended session fits."
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "label": "Sites compared",
+      "value": "8",
+      "note": "Each representative point is held fixed across both dates"
+    },
+    {
+      "label": "Calculated wait range",
+      "value": "82–161 min",
+      "note": "Sunset to astronomical dusk, where dusk occurs"
+    },
+    {
+      "label": "July nights without darkness",
+      "value": "2",
+      "note": "3 July 2027 at the selected sites, not every summer date"
+    }
+  ]
+}
