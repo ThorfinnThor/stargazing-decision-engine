@@ -8,7 +8,7 @@ import { destinationAnchors, selectGearGuidesForDestination, selectRelatedDestin
 import { createSkyLocation } from "@/lib/astronomy/primary-site";
 import { buildDestinationEditorialStructuredData, buildWebPageStructuredData } from "@/lib/seo/structured-data";
 import { buildSeoMetadata } from "@/lib/seo/metadata";
-import { AffiliateDestinationModules } from "@/components/affiliate-destination-modules";
+import { AffiliateDestinationModules, hasDestinationActivities } from "@/components/affiliate-destination-modules";
 import { DestinationSiteExplorer, type DestinationSiteView } from "@/components/sky/destination-site-explorer";
 import { DestinationEditorialGuideView } from "@/components/destination-editorial-guide";
 import { DestinationDecisionSummary } from "@/components/destination-decision-summary";
@@ -90,7 +90,7 @@ function readParams(params: { locale: string; slug: string }) {
     const gearGuides = selectGearGuidesForDestination(destination, readyGearGuides.map((item) => item.slug))
       .map((match) => readyGearGuides.find((item) => item.slug === match.slug)!);
     const blogPosts = locale === "en" ? listBlogPosts().filter((post) => post.relatedDestinationSlugs.includes(destination.slug)) : [];
-    return { locale, destination, sites, siteViews, image, guide: loadDestinationEditorialGuide(destination.slug), locationTour: listLocationTours().find((tour) => tour.destinationId === destination.id) ?? null, relatedDestinations, nearbyTours, gearGuides, blogPosts, seo: loadSeoPage(path) };
+    return { locale, destination, sites, siteViews, image, guide: loadDestinationEditorialGuide(destination.slug), relatedDestinations, nearbyTours, gearGuides, blogPosts, seo: loadSeoPage(path) };
   } catch { return null; }
 }
 
@@ -115,12 +115,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function DestinationPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const resolved = readParams(await params);
   if (!resolved) notFound();
-  const { destination, sites, siteViews, image, guide, locationTour, relatedDestinations, nearbyTours, gearGuides, blogPosts, locale, seo } = resolved;
+  const { destination, sites, siteViews, image, guide, relatedDestinations, nearbyTours, gearGuides, blogPosts, locale, seo } = resolved;
   const isGerman = locale === "de";
   const description = seo?.description ?? `Dark-sky guide for ${destination.name}.`;
   const structuredData = buildWebPageStructuredData({ name: seo?.title ?? destination.name, description, url: seo?.canonical ?? `https://stargazingindex.com/${locale}/stargazing-destinations/${destination.slug}/`, inLanguage: locale, isPartOf: "Stargazing Index", dateModified: seo?.lastModified });
   const canonical = seo?.canonical ?? `https://stargazingindex.com/${locale}/stargazing-destinations/${destination.slug}/`;
-  const editorialStructuredData = guide ? buildDestinationEditorialStructuredData({ destination, guide, locale, url: canonical, image: image?.localPath, includeIndependentRoute: !locationTour }) : null;
+  const editorialStructuredData = guide ? buildDestinationEditorialStructuredData({ destination, guide, locale, url: canonical, image: image?.localPath }) : null;
+  const hasActivities = hasDestinationActivities(destination.id);
   const hasRealScores = siteViews.length > 0 && siteViews.every((view) => view.monthly.dataStatus === "real");
   return (
     <main className="event-page destination-profile-page" lang={isGerman ? "de" : "en"}>
@@ -139,8 +140,9 @@ export default async function DestinationPage({ params }: { params: Promise<{ lo
       <nav className="destination-section-nav" aria-label={isGerman ? "Inhalt dieses Zielprofils" : "Destination profile contents"}>
         <a href="#destination-decision">{isGerman ? "Kurzantwort" : "Quick answer"}</a>
         <a href="#night-sky">{isGerman ? "Himmel und Monate" : "Sky and months"}</a>
-        <a href="#destination-activities">{isGerman ? "Touren und Aktivitäten" : "Tours and activities"}</a>
+        {hasActivities && <a href="#destination-activities">{isGerman ? "Touren und Aktivitäten" : "Tours and activities"}</a>}
         {guide && <a href="#destination-field-guide">{isGerman ? "Vor-Ort-Guide" : "Field guide"}</a>}
+        {guide && <a href="#destination-night-plan">{isGerman ? "Nachtplan" : "Night plan"}</a>}
       </nav>
       <DestinationDecisionSummary sites={sites} siteViews={siteViews} guide={guide} locale={locale} hasRealScores={hasRealScores} />
       {image?.status === "approved" && image.localPath && <figure className="destination-figure">
@@ -180,18 +182,10 @@ export default async function DestinationPage({ params }: { params: Promise<{ lo
         </p>}
         </div>
       </details>
-      <div id="destination-activities" className="destination-activities">
-      {locationTour && <aside className="destination-location-tour">
-        <div>
-          <p className="eyebrow">{isGerman ? "Konkreter Nachtplan" : "A specific night plan"}</p>
-          <h2>{locationTour.title[locale]}</h2>
-          <p>{locationTour.seoDescription[locale]}</p>
-        </div>
-        <Link href={`/${locale}/stargazing-tours/${locationTour.slug}/`}>{isGerman ? "Tour öffnen" : "Open the tour"} →</Link>
-      </aside>}
-      <AffiliateDestinationModules destinationId={destination.id} locale={locale} />
-      </div>
-      {guide && <DestinationEditorialGuideView guide={guide} locale={locale} showIndependentRoute={!locationTour} />}
+      {hasActivities && <div id="destination-activities" className="destination-activities">
+        <AffiliateDestinationModules destinationId={destination.id} locale={locale} />
+      </div>}
+      {guide && <DestinationEditorialGuideView guide={guide} locale={locale} />}
       {guide && relatedDestinations.length > 0 && <nav className="destination-related" aria-labelledby="destination-related-title">
         <div>
           <p className="eyebrow">{isGerman ? "Weiterplanen" : "Continue planning"}</p>

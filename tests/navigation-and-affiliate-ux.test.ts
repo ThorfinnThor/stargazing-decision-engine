@@ -44,7 +44,10 @@ test("long destination and tour content uses progressive disclosure without chan
 
   assert.match(destinationPage, /className="destination-section-nav"/);
   assert.match(destinationPage, /destination-access-summary/);
-  assert.match(destinationPage, /showIndependentRoute=\{!locationTour\}/);
+  // Each destination shows its own guide's night plan instead of teasing a templated tour page.
+  assert.match(destinationPage, /href="#destination-night-plan"/);
+  assert.doesNotMatch(destinationPage, /destination-location-tour/);
+  assert.match(destinationGuide, /id="destination-night-plan"/);
   assert.match(destinationGuide, /destination-editorial-section/);
   assert.match(destinationGuide, /destination-content-disclosure/);
   assert.match(locationTour, /location-tour-block/);
