@@ -162,5 +162,8 @@ test("the destinations hub is an indexable, sitemap-listed page linked from the 
     assert.equal(hub?.pageType, "destinations");
     assert.equal(hub?.indexable, true);
   }
-  assert.match(readFileSync(resolve(process.cwd(), "components/site-header.tsx"), "utf8"), /localizedLinks\.destinations\(locale\)/);
+  const siteHeader = readFileSync(resolve(process.cwd(), "components/site-header.tsx"), "utf8");
+  assert.match(siteHeader, /localizedLinks\.destinations\(locale\)/);
+  // The tour hub is held from the index, so the site-wide menu must not send every page there.
+  assert.doesNotMatch(siteHeader, /locationTours/);
 });

@@ -7,7 +7,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const items = [
     { href: localizedLinks.destinations(locale), label: isGerman ? "Ziele" : "Destinations" },
     { href: localizedLinks.finder(locale), label: "Finder" },
-    { href: localizedLinks.locationTours(locale), label: isGerman ? "Nachtpläne" : "Night plans" },
     { href: localizedLinks.gear(locale), label: isGerman ? "Ausrüstung" : "Gear" },
     ...(!isGerman ? [{ href: localizedLinks.blog(), label: "Blog" }] : []),
     { href: localizedLinks.methodology(locale), label: isGerman ? "Methodik" : "Method" },
