@@ -45,18 +45,14 @@ export function AffiliateActivityOffers({ destinationId, destinationName, offers
       {getYourGuideWidget ? <GetYourGuideActivitiesWidget model={getYourGuideWidget} /> : null}
       {cardStargazingOffers.length > 0 ? renderOffers(cardStargazingOffers, "stargazing") : null}
     </section> : null}
-    {!hasDirectStargazing ? <aside className="affiliate-offer-status" aria-labelledby={`affiliate-no-stargazing-title-${sectionId}`}>
+    {!hasDirectStargazing && regionalOffers.length > 0 ? <aside className="affiliate-offer-status" aria-labelledby={`affiliate-no-stargazing-title-${sectionId}`}>
       <div>
         <p className="eyebrow">{isGerman ? "Stargazing-Touren" : "Stargazing tours"}</p>
         <h2 id={`affiliate-no-stargazing-title-${sectionId}`}>{isGerman ? "Derzeit kein passendes Angebot" : "No suitable tour currently listed"}</h2>
       </div>
       <p>{isGerman
-        ? regionalOffers.length > 0
-          ? `Für ${destinationName} ist derzeit keine ausreichend passende Stargazing-Tour verifiziert. Die Aktivitäten darunter sind regionale Ergänzungen und keine Astronomie-Touren.`
-          : `Für ${destinationName} ist derzeit weder eine ausreichend passende Stargazing-Tour noch eine verlässliche regionale Aktivität verifiziert.`
-        : regionalOffers.length > 0
-          ? `No sufficiently relevant stargazing tour is currently verified for ${destinationName}. The activities below are regional additions, not astronomy tours.`
-          : `No sufficiently relevant stargazing tour or reliable regional activity is currently verified for ${destinationName}.`}</p>
+        ? `Für ${destinationName} ist derzeit keine ausreichend passende Stargazing-Tour verifiziert. Die Aktivitäten darunter sind regionale Ergänzungen und keine Astronomie-Touren.`
+        : `No sufficiently relevant stargazing tour is currently verified for ${destinationName}. The activities below are regional additions, not astronomy tours.`}</p>
     </aside> : null}
     {regionalOffers.length > 0 ? <section className="affiliate-activity-offers affiliate-regional-offers" aria-describedby={disclosureId} aria-labelledby={`affiliate-regional-title-${sectionId}`}>
       <header>
