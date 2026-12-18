@@ -206,6 +206,8 @@ for (const locale of config.locales) {
     title: locale === "de" ? "Standort-Touren für Sternbeobachtung" : "Stargazing location tours", h1: locale === "de" ? "Bestätigte Orte, unterschiedliche Nächte." : "Confirmed places, different nights.",
     description: locale === "de" ? "Quellenbasierte Nachtpläne für konkrete Beobachtungsorte mit Zugang, Anfahrt und klaren Grenzen." : "Source-backed night plans for specific observing locations, with access, approach and practical boundaries.",
     lastModified: latestTimestamp(...publishedLocationTours.map((tour) => tour.lastReviewedAt)), resultCount: publishedLocationTours.length, confidence: "high", uniqueInsightCount: publishedLocationTours.length, internalLinkCount: publishedLocationTours.length + 1,
+    // Tour detail pages share one template; the hub only lists them, so it is held with them.
+    forceNoindexReason: "templated-tour-pages-held-from-index",
   }));
   for (const tour of publishedLocationTours) {
     const path = `/${locale}/stargazing-tours/${tour.slug}/`;
@@ -213,7 +215,7 @@ for (const locale of config.locales) {
       id: `location-tour-${tour.slug}-${locale}`, pageType: "location-tour", locale, path, alternatePaths: Object.fromEntries(config.locales.map((item) => [item, `/${item}/stargazing-tours/${tour.slug}/`])),
       title: tour.title[locale], h1: tour.title[locale], description: tour.seoDescription[locale], lastModified: tour.lastReviewedAt, resultCount: tour.blocks.length, confidence: "high", uniqueInsightCount: tour.blocks.length + tour.facts.length, internalLinkCount: 3,
       travelEligible: seed.sites.some((site) => site.destinationId === tour.destinationId && isTravelEligibleSite(site)),
-      forceNoindexReason: expandedDestinationIds.has(tour.destinationId) ? "supporting-page-held-from-index" : undefined,
+      forceNoindexReason: expandedDestinationIds.has(tour.destinationId) ? "supporting-page-held-from-index" : "templated-tour-pages-held-from-index",
     }));
   }
   pages.push(makePage({

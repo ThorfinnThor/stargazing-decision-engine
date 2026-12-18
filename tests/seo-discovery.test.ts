@@ -68,6 +68,14 @@ test("expanded destinations index only eligible bilingual destination pages", ()
   assert.ok(newTourPages.every((page) => !page.indexable));
 });
 
+test("templated location tours and their hub stay out of search", () => {
+  const tourPages = registry.pages.filter((page) => page.pageType === "location-tour" || page.pageType === "location-tours");
+  assert.ok(tourPages.length > 0);
+  assert.ok(tourPages.every((page) => !page.indexable));
+  const heldTemplated = tourPages.filter((page) => page.reasons.includes("templated-tour-pages-held-from-index"));
+  assert.equal(heldTemplated.length + 84, tourPages.length);
+});
+
 test("thin automated planning pages stay out of search until editorial depth is added", () => {
   const heldPageTypes = new Set(["meteor-shower", "short-trip"]);
   const heldPages = registry.pages.filter((page) => heldPageTypes.has(page.pageType));
