@@ -13,13 +13,14 @@ function SourceLinks({ ids, sources, locale }: { ids: string[]; sources: Map<str
   );
 }
 
-export function DestinationEditorialGuideView({ guide, locale, showIndependentRoute = true }: { guide: DestinationEditorialGuide; locale: Locale; showIndependentRoute?: boolean }) {
+export function DestinationEditorialGuideView({ guide, locale }: { guide: DestinationEditorialGuide; locale: Locale }) {
   const isGerman = locale === "de";
   const visibleSourceIds = new Set([
     ...guide.sections.flatMap((section) => section.sourceIds),
     ...guide.fieldNotes.flatMap((note) => note.sourceIds),
     ...guide.faq.flatMap((item) => item.sourceIds),
-    ...(showIndependentRoute ? [guide.tour.sourceIds, ...guide.tour.steps.map((step) => step.sourceIds)].flat() : []),
+    ...guide.tour.sourceIds,
+    ...guide.tour.steps.flatMap((step) => step.sourceIds),
   ]);
   const visibleSources = guide.sources.filter((source) => visibleSourceIds.has(source.id));
   const sources = new Map(visibleSources.map((source) => [source.id, source]));
@@ -50,10 +51,10 @@ export function DestinationEditorialGuideView({ guide, locale, showIndependentRo
         ))}
       </div>
 
-      {showIndependentRoute ? <details className="destination-content-disclosure">
+      <details className="destination-content-disclosure" id="destination-night-plan">
         <summary>
-          <span><span className="eyebrow">{isGerman ? "Eigenständige Nachtroute" : "Independent night route"}</span><strong>{guide.tour.title[locale]}</strong></span>
-          <span className="content-disclosure-state" aria-hidden="true"><span>{isGerman ? "Route anzeigen" : "Show route"}</span><span>{isGerman ? "Route schließen" : "Close route"}</span></span>
+          <span><span className="eyebrow">{isGerman ? "Konkreter Nachtplan" : "A specific night plan"}</span><strong>{guide.tour.title[locale]}</strong></span>
+          <span className="content-disclosure-state" aria-hidden="true"><span>{isGerman ? "Plan anzeigen" : "Show plan"}</span><span>{isGerman ? "Plan schließen" : "Close plan"}</span></span>
         </summary>
         <section className="destination-tour" aria-labelledby="destination-tour-title">
           <div className="destination-tour-heading">
@@ -75,7 +76,7 @@ export function DestinationEditorialGuideView({ guide, locale, showIndependentRo
             ))}
           </ol>
         </section>
-      </details> : null}
+      </details>
 
       <details className="destination-content-disclosure">
         <summary>
