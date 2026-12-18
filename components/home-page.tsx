@@ -1,10 +1,11 @@
-import { listGearGuides, listLocationTours, listMeteorShowerEvents, listShortTripOrigins, loadDestination, loadDestinations, loadDestinationMonthly, loadGearGuide, loadManifest, loadMeteorShowerEvent, loadNightPreviews, loadSeoPage, loadShortTrip, loadSites } from "@/lib/data/load";
+import { listGearGuides, listMeteorShowerEvents, listShortTripOrigins, loadDestinationEditorialGuide, loadDestinations, loadDestinationMonthly, loadGearGuide, loadManifest, loadMeteorShowerEvent, loadNightPreviews, loadSeoPage, loadShortTrip, loadSites } from "@/lib/data/load";
 import { isTravelEligibleSite } from "@/lib/access/travel";
 import { buildHomepageSkyCandidates } from "@/lib/astronomy/homepage-candidates";
 import { buildWebPageStructuredData } from "@/lib/seo/structured-data";
 import { localeCopy, type Locale } from "@/lib/i18n/config";
 import { localizedLinks } from "@/lib/i18n/links";
 import { formatMonth } from "@/lib/i18n/months";
+import { homepageGuideSlugs } from "@/lib/editorial/homepage-guides";
 import { DestinationCatalogFilter } from "@/components/destination-catalog-filter";
 import { RandomHomepageSky } from "@/components/sky/random-homepage-sky";
 
@@ -23,7 +24,6 @@ export function HomePage({ locale }: { locale: Locale }) {
     return { origin, originName: trip.originName, destinationCount: trip.entries.length };
   }).filter((trip) => trip.destinationCount > 0);
   const gearGuides = listGearGuides().map(loadGearGuide);
-  const locationTours = listLocationTours();
   const meteorShowers = listMeteorShowerEvents()
     .map(({ year, slug }) => loadMeteorShowerEvent(year, slug))
     .filter((event) => loadSeoPage(localizedLinks.meteorShower(locale, event.year, event.slug))?.indexable)
@@ -34,6 +34,12 @@ export function HomePage({ locale }: { locale: Locale }) {
   const destinationRecords = loadDestinations();
   const previews = loadNightPreviews().previews;
   const homepageSkyCandidates = buildHomepageSkyCandidates({ destinations: destinationRecords, sites, locale, previews });
+  const featuredGuides = homepageGuideSlugs[locale].flatMap((slug) => {
+    const destination = destinationRecords.find((item) => item.slug === slug);
+    const guide = loadDestinationEditorialGuide(slug);
+    const href = localizedLinks.destination(locale, slug);
+    return destination && guide && loadSeoPage(href)?.indexable ? [{ destination, guide, href }] : [];
+  });
   const destinations = destinationRecords.map((destination) => {
     const monthly = loadDestinationMonthly(destination.slug);
     const bestMonth = [...monthly.months].sort((a, b) => b.score - a.score)[0];
@@ -127,23 +133,22 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="foundation-grid short-trip-links"><a className="destination-card gear-guide-card" href={localizedLinks.gear(locale)}><div className="card-topline"><span>{gearGuides.length} {locale === "de" ? "Guides" : "guides"}</span><span>→</span></div><h3>{locale === "de" ? "Alle Gear-Guides" : "All gear guides"}</h3><p>{locale === "de" ? "Technische Orientierung für klare Nächte." : "Specification-based guidance for clear nights."}</p></a>{gearGuides.map((guide) => <a className="destination-card gear-guide-card" href={localizedLinks.gearGuide(locale, guide.slug)} key={guide.slug}><div className="card-topline"><span>{guide.category.replaceAll("-", " ")}</span><span>→</span></div><h3>{guide.title[locale]}</h3><p>{guide.summary[locale]}</p></a>)}</div>
       </section>
 
-      <section className="foundation" aria-labelledby="location-tours-title">
+      <section className="foundation" aria-labelledby="featured-guides-title">
         <div className="section-heading">
-          <p className="eyebrow dark">{locale === "de" ? "Standort-Touren" : "Location tours"}</p>
-          <h2 id="location-tours-title">{locale === "de" ? "Eine konkrete Nacht statt allgemeiner Reisetipps." : "One specific night, not generic travel advice."}</h2>
+          <p className="eyebrow dark">{locale === "de" ? "Himmelsführer" : "Sky guides"}</p>
+          <h2 id="featured-guides-title">{locale === "de" ? "Wo du nachts stehen darfst und wie der Abend abläuft." : "Where you can be after dark, and how the night runs."}</h2>
         </div>
-        <a className="location-tour-index-cta" href={localizedLinks.locationTours(locale)}>
-          <span><strong>{locationTours.length}</strong> {locale === "de" ? "individuelle Nachtpläne" : "individual night plans"}</span>
-          <span>{locale === "de" ? "Alle Standort-Touren durchsuchen" : "Search all location tours"} →</span>
-        </a>
-        <p className="featured-tour-label">{locale === "de" ? "Ausgewählte Nachtpläne" : "Featured night plans"}</p>
-        <div className="foundation-grid short-trip-links featured-tour-grid">
-          {locationTours.slice(0, 3).map((tour) => <a className="destination-card" href={localizedLinks.locationTour(locale, tour.slug)} key={tour.id}>
-            <div className="card-topline"><span>{loadDestination(tour.destinationId).name}</span><span>→</span></div>
-            <h3>{tour.title[locale]}</h3>
-            <p>{tour.seoDescription[locale]}</p>
+        <div className="foundation-grid short-trip-links featured-guide-grid">
+          {featuredGuides.map(({ destination, guide, href }) => <a className="destination-card" href={href} key={destination.id}>
+            <div className="card-topline"><span>{destination.name}</span><span>→</span></div>
+            <h3>{guide.seoTitle[locale]}</h3>
+            <p>{guide.seoDescription[locale]}</p>
           </a>)}
         </div>
+        <a className="guide-index-cta" href={localizedLinks.destinations(locale)}>
+          <span><strong>{destinationRecords.length}</strong> {locale === "de" ? "Ziele mit eigenem Guide" : "destinations with their own guide"}</span>
+          <span>{locale === "de" ? "Alle Ziele ansehen" : "Browse all destinations"} →</span>
+        </a>
       </section>
     </main>
   );
