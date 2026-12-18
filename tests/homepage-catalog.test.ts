@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 
+import { homepageGuideSlugs } from "../lib/editorial/homepage-guides.js";
+
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
 test("homepage catalog ships an accessible static-compatible client filter", () => {
@@ -32,5 +34,18 @@ test("public-facing process and missing-camping copy is removed", () => {
     "Camping-Angabe bleibt unbekannt",
   ]) {
     assert.doesNotMatch(publicCopy, new RegExp(removed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+});
+
+test("homepage features indexable destination guides instead of tour pages held from search", () => {
+  const homepage = read("components/home-page.tsx");
+  assert.doesNotMatch(homepage, /localizedLinks\.locationTours?\(/);
+
+  const registry = JSON.parse(read("public/data/stargazing/seo/registry.json")) as { pages: { path: string; indexable: boolean }[] };
+  const indexable = new Set(registry.pages.filter((page) => page.indexable).map((page) => page.path));
+  for (const locale of ["en", "de"] as const) {
+    const slugs = homepageGuideSlugs[locale];
+    assert.equal(new Set(slugs).size, 6);
+    for (const slug of slugs) assert.ok(indexable.has(`/${locale}/stargazing-destinations/${slug}/`), `${locale}/${slug} must be indexable`);
   }
 });
