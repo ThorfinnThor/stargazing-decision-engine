@@ -48,7 +48,8 @@ test("expanded destinations index only eligible bilingual destination pages", ()
   assert.equal(reviews.records.length, 50);
   assert.equal(transparentDestinationIds.size, 8);
   assert.equal(newDestinationPages.length, 100);
-  assert.equal(indexableNewDestinationPages.length, 84, "42 access-ready expanded destinations must expose both locale pages");
+  const templatedHeldPages = newDestinationPages.filter((page) => page.reasons.includes("templated-guide-rewrite-pending"));
+  assert.equal(indexableNewDestinationPages.length + templatedHeldPages.length, 84, "42 access-ready expanded destinations must expose both locale pages unless held for a guide rewrite");
   assert.deepEqual(new Set(indexableNewDestinationPages.map((page) => page.locale)), new Set(["en", "de"]));
 
   for (const record of reviews.records) {
@@ -58,7 +59,8 @@ test("expanded destinations index only eligible bilingual destination pages", ()
     assert.deepEqual(new Set(pages.map((page) => page.locale)), new Set(["en", "de"]), `${record.destinationId}: expected English and German pages`);
     for (const page of pages) {
       const expectedIndexable = !transparentDestinationIds.has(record.destinationId)
-        && !page.reasons.includes("repetitive-editorial-copy");
+        && !page.reasons.includes("repetitive-editorial-copy")
+        && !page.reasons.includes("templated-guide-rewrite-pending");
       assert.equal(page.indexable, expectedIndexable, `${page.id}: unexpected destination indexability`);
     }
   }
